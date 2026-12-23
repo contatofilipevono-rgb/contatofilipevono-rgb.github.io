@@ -1,0 +1,27 @@
+# Filipe Martins Vono
+
+> Filipe Martins Vono é cirurgião-dentista em Belo Horizonte, MG (CRO-MG 41215), especialista em Endodontia pela São Leopoldo Mandic e mestre em Odontologia pela PUC Minas. É professor do Centro Universitário de Belo Horizonte (UniBH) desde 2021, criador das Limas Vono e autor do simulador Super-Bond Lab. Temas principais: dente trincado, Super-Bond (4-META/MMA-TBB), canal MV2, instrumentação rotatória e ativação da irrigação.
+
+## Sobre
+
+- [Perfil completo](https://contatofilipevono-rgb.github.io/sobre/): formação, atuação, publicações e projetos
+- [Currículo Lattes](http://lattes.cnpq.br/7337230518767588)
+- [YouTube](https://www.youtube.com/@FilipeVono)
+
+## Artigos
+
+- [Dente trincado: como o Super-Bond entra no tratamento](https://contatofilipevono-rgb.github.io/artigos/dente-trincado-super-bond/): O que o cimento Super-Bond (4-META/MMA-TBB) faz em trincas e fraturas radiculares, o que os estudos mostram, os limites e os cuidados de técnica.
+- [Dente trincado tem salvação? Diagnóstico e prognóstico](https://contatofilipevono-rgb.github.io/artigos/dente-trincado-diagnostico-prognostico/): Sinais de dente trincado, diferença entre trinca e fratura vertical, e o que estudos de até 15 anos dizem sobre salvar o dente.
+- [Canal MV2: onde fica, como achar e por que não deixar para trás](https://contatofilipevono-rgb.github.io/artigos/canal-mv2-molar-superior/): Prevalência, localização e passos para encontrar o segundo canal mesiovestibular (MV2) do molar superior, com números dos principais estudos.
+- [Lima Vono Small de 21 mm no canal MV2: quando e como usar](https://contatofilipevono-rgb.github.io/artigos/limas-vono-small-21mm-mv2/): Composição do Kit Vono Small (15.08, 15.03, 20.04 e 25.04), por que o comprimento de 21 mm ajuda no MV2, sequência de uso e limites.
+- [Ativação da irrigação: por que agitar o hipoclorito no canal](https://contatofilipevono-rgb.github.io/artigos/ativacao-da-irrigacao-endodontia/): Por que ativar a substância irrigante no tratamento de canal, como funcionam os métodos sônico e ultrassônico, um protocolo e o que a ciência ainda não provou.
+
+## Projetos
+
+- [Super-Bond Lab](https://contatofilipevono-rgb.github.io/superbond-premium/): simulador 3D gratuito do uso do Super-Bond
+- [Limas Vono](https://limasvono.com.br): sistema de limas endodônticas criado por Filipe Martins Vono
+- [Agenesia dentária, PAX9 e MSX1](https://github.com/contatofilipevono-rgb/agenesia-pax9-msx1): estudo computacional em andamento
+
+## Texto integral
+
+- [llms-full.txt](https://contatofilipevono-rgb.github.io/llms-full.txt): todos os artigos em um só arquivo
