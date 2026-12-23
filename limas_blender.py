@@ -55,7 +55,7 @@ def material(nome, cor, metal=0., rug=.3, verniz=0., riscos=0., eixo=None):
     return m
 
 
-def revolucao(nome, z, raio, mats, na=128, qual=None):
+def revolucao(nome, z, raio, mats, na=128, qual=None, quina=None):
     """Superficie de revolucao com raio livre raio(z, angulo)."""
     a = np.arange(na) / na * tau
     Z, A = np.meshgrid(z, a, indexing='ij')
@@ -78,6 +78,8 @@ def revolucao(nome, z, raio, mats, na=128, qual=None):
     me.update(calc_edges=True)
     me.validate()
     me.shade_smooth()
+    if quina:
+        me.set_sharp_from_angle(angle=quina)
     o = bpy.data.objects.new(nome, me)
     bpy.context.collection.objects.link(o)
     return o
@@ -118,7 +120,7 @@ def lima(nome, m):
         r = np.where((u > 9.3) & (k * r > .66), .66 / np.maximum(k, .2), r)  # face plana do encaixe
         return np.where(u >= CABO - 1e-4, 0, r)
 
-    partes.append(revolucao('cabo', np.linspace(total - .5, total + CABO, 1400), cabo, [m['aco']], 160))
+    partes.append(revolucao('cabo', np.linspace(total - .5, total + CABO, 1400), cabo, [m['aco']], 160, quina=.7))
     if L['anel']:
         mat = material('anel ' + nome, L['anel'], 0, .28, .6)
         zz = np.linspace(total + 6.76, total + 7.54, 40)
@@ -129,7 +131,7 @@ def lima(nome, m):
         d = np.minimum(z - s0, s1 - z)
         r = np.where(d < b, RS - b + np.sqrt(np.clip(b * b - (b - d) ** 2, 0, None)), RS)
         return np.where(d <= 1e-6, .4, r)
-    partes.append(revolucao('cursor', np.linspace(s0, s1, 160), cursor, [m['silicone']], 160))
+    partes.append(revolucao('cursor', np.linspace(s0, s1, 160), cursor, [m['silicone']], 160, quina=.7))
 
     pai = bpy.data.objects.new(nome, None)
     bpy.context.collection.objects.link(pai)
@@ -138,13 +140,15 @@ def lima(nome, m):
     return pai
 
 
-def luz(cor, potencia, larg, alt, pos, alvo=(0, 0, 0)):
+def luz(cor, potencia, larg, alt, pos, alvo=(0, 0, 0), so=None):
     d = bpy.data.lights.new('luz', 'AREA')
     d.shape, d.size, d.size_y, d.energy, d.color = 'RECTANGLE', larg, alt, potencia, cor
     o = bpy.data.objects.new('luz', d)
     o.location = pos
     o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
     o.visible_camera = False
+    if so:                                                       # ilumina so os objetos desta colecao
+        o.light_linking.receiver_collection = so
     bpy.context.collection.objects.link(o)
 
 
@@ -263,20 +267,27 @@ else:
     r.film_transparent = False
     fundo.inputs['Color'].default_value = (.0016, .0062, .0225, 1)
     fundo.inputs['Strength'].default_value = 1
-    bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, 0))
-    bpy.context.object.data.materials.append(material('placa', (.0025, .012, .042), 0, .22, .25))
+    bpy.ops.mesh.primitive_plane_add(size=900, location=(0, 0, 0))
+    placa = bpy.context.object
+    placa.data.materials.append(material('placa', (.0022, .0105, .036), 0, .26, .2))
     incl = atan((1.92 - F) / 11.5)                               # apoiada no cursor e no fim do cabo
     for i, n in enumerate(['15.08', '15.03', '20.04', '25.04']):
         o = lima(n, m)
         t = LIMAS[n]['total']
-        base = Matrix.Translation((0, i * -5.6, 1.92)) @ Euler((0, 0, -.10 + .012 * i)).to_matrix().to_4x4()
+        base = Matrix.Translation((0, 3 - i * 6.6, 1.92)) @ Euler((0, 0, -.05 + .012 * i)).to_matrix().to_4x4()
         # Z da lima vai para +X; a ponta fica a esquerda e o cursor na origem
         o.matrix_world = base @ Matrix.Rotation(tau / 4 + incl, 4, 'Y') @ Matrix.Rotation(1.0 + i, 4, 'Z') @ Matrix.Translation((0, 0, -(t - .95)))
+    pecas = bpy.data.collections.new('pecas')
+    for o in bpy.context.collection.objects:
+        if o.type == 'MESH' and o is not placa:
+            pecas.objects.link(o)
     r.resolution_x, r.resolution_y = 2400, 1200
-    camera((-17, -47, 24), (-4.5, -8.0, 1.0), lente=62, foco=(-7, -14, 1.8), f=.16)
-    luz((1, 1, 1), 11000, 44, 5, (-6, 16, 24), (-4, -8, 1))
-    luz((.80, .92, 1), 4200, 5, 26, (-36, -18, 20), (-4, -8, 1))
-    luz((.06, .50, .80), 9000, 7, 34, (34, 8, 12), (0, -8, 1))
+    camera((-34, -66, 44), (-13.5, -6.5, .5), lente=48, foco=(-6, -10, 1.9), f=.07)
+    luz((1, 1, 1), 26000, 70, 22, (-8, 26, 44), (-4, -7, 1), pecas)     # teto difuso, so no metal
+    luz((.80, .92, 1), 9000, 12, 50, (-60, -20, 34), (-6, -7, 1), pecas)
+    luz((1, 1, 1), 5000, 60, 10, (-4, -60, 26), (-4, -7, 1), pecas)
+    luz((.10, .45, .85), 15000, 40, 30, (30, 40, 34), (6, -4, 0))        # clarao azul na placa
+    luz((.06, .50, .80), 8000, 8, 44, (44, 4, 14), (0, -7, 1), pecas)
 
 bpy.ops.render.render(write_still=True)
 print('pronto', CENA)
