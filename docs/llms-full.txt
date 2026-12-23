@@ -228,12 +228,16 @@ Conflito de interesse: Filipe Martins Vono é o criador das Limas Vono e tem int
 
 ### O que vem no Kit Vono Small?
 
-Lima | Ponta | Conicidade | Função
+Lima | Anel | Ponta | Conicidade | Torque | Função
 
-15.08 | 0,15 mm | 8% | Abrir os terços cervical e médio
-15.03 | 0,15 mm | 3% | Criar o caminho até o comprimento de trabalho
-20.04 | 0,20 mm | 4% | Modelar
-25.04 | 0,25 mm | 4% | Finalizar, se a anatomia permitir
+15.08 | Sem anel | 0,15 mm | 8% | 2 N·cm | Abrir os terços cervical e médio
+15.03 | Branco | 0,15 mm | 3% | 1,2 N·cm | Criar o caminho até o comprimento de trabalho
+20.04 | Amarelo | 0,20 mm | 4% | 2 N·cm | Modelar
+25.04 | Vermelho | 0,25 mm | 4% | 2 N·cm | Finalizar, se a anatomia permitir
+
+A rotação é de **350 rpm** para as quatro limas. Torque e rotação são os impressos na caixa do kit; confira sempre a embalagem que você tem em mãos.
+
+Kit Vono Small aberto. Da esquerda para a direita: 15.08 (sem anel), 15.03, 20.04 e 25.04.
 
 O primeiro número é o diâmetro da ponta em centésimos de milímetro. O segundo é a conicidade: 4% significa 0,04 mm a mais de diâmetro a cada milímetro. O kit é vendido em [21 mm e 25 mm](https://limasvono.com.br/produto/3699065).
 
@@ -270,7 +274,7 @@ Esta é a ordem descrita no [relato de caso publicado em 2025](https://doi.org/1
 - **25.04** até o comprimento de trabalho, se a curvatura permitir. Em curvas severas, parar na 20.04 é uma escolha válida.
 - [Irrigação final com ativação](https://contatofilipevono-rgb.github.io/artigos/ativacao-da-irrigacao-endodontia/).
 
-Avance em movimentos curtos e sem pressão. Limpe a lima, irrigue e recapitule com uma #10 a cada retirada. Se a lima travar, volte à manual. Descarte qualquer instrumento deformado e siga o torque e a rotação da ficha do kit.
+Avance em movimentos curtos e sem pressão. Limpe a lima, irrigue e recapitule com uma #10 a cada retirada. Se a lima travar, volte à manual. Descarte qualquer instrumento deformado e respeite o torque e a rotação da caixa.
 
 ### O que a evidência permite dizer?
 
@@ -281,6 +285,10 @@ O relato de 2025 descreve um caso, em sessão única, com boa modelagem dos quat
 #### Quais limas vêm no Kit Vono Small?
 
 Quatro limas rotatórias de NiTi: 15.08, 15.03, 20.04 e 25.04. O kit é vendido em 21 mm e em 25 mm.
+
+#### Qual o torque e a rotação das limas Vono Small?
+
+350 rpm para as quatro limas. O torque é de 1,2 N·cm para a 15.03 e de 2 N·cm para a 15.08, a 20.04 e a 25.04, conforme impresso na caixa do kit.
 
 #### Quem criou as Limas Vono?
 

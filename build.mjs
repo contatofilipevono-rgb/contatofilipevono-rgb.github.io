@@ -76,7 +76,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <header class="topo"><div class="faixa">
-<a class="marca" href="/">Filipe Martins Vono</a>
+<a class="marca" href="/">${V}Filipe Martins Vono</a>
 <nav aria-label="Principal">${nav}</nav>
 </div></header>
 <main id="conteudo">
@@ -103,12 +103,14 @@ ${corpo}
 
 const KIT = `<svg class="limas" viewBox="0 0 640 250" role="img" aria-labelledby="kt kd">
 <title id="kt">As quatro limas do Kit Vono Small</title>
-<desc id="kd">Limas 15.08, 15.03, 20.04 e 25.04, com anéis branco, branco, amarelo e vermelho.</desc>
-${[['15.08', '#FFFFFF', 17], ['15.03', '#FFFFFF', 7.5], ['20.04', '#F2C200', 9.5], ['25.04', '#D5202B', 10.5]].map(([n, cor, e], i) => {
+<desc id="kd">Limas 15.08 sem anel, 15.03 com anel branco, 20.04 com anel amarelo e 25.04 com anel vermelho.</desc>
+${[['15.08', '#B9C6D6', 17], ['15.03', '#FFFFFF', 7.5], ['20.04', '#F2C200', 9.5], ['25.04', '#D5202B', 10.5]].map(([n, cor, e], i) => {
   const y = 34 + i * 60;
-  return `<text x="0" y="${y + 6}">${n}</text><rect x="76" y="${y - 13}" width="96" height="26" rx="3" fill="#B9C6D6"/><rect x="152" y="${y - 13}" width="10" height="26" fill="${cor}"/><path d="M172 ${y - e} L628 ${y - 1.6} V${y + 1.6} L172 ${y + e}Z" fill="#5FA8E0"/>`;
+  return `<text x="0" y="${y + 6}">${n}</text><rect x="76" y="${y - 13}" width="96" height="26" rx="3" fill="#B9C6D6"/><rect x="152" y="${y - 13}" width="10" height="26" fill="${cor}"/><path d="M172 ${y - e} L628 ${y - 1.6} V${y + 1.6} L172 ${y + e}Z" fill="#35B4D8"/>`;
 }).join('')}
 </svg>`;
+
+const V = '<svg class="v" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 0h9l12 19-6 9z"/><path d="M30 0h10L23 30h-9z"/></svg>';
 
 const autorBox = `<aside class="autor" aria-labelledby="sobre-autor">
 <h2 id="sobre-autor">Sobre o autor</h2>
@@ -156,13 +158,14 @@ pagina({
 <h2>Artigos</h2>
 ${listaArtigos('h3')}
 </section>
-<section class="escuro"><div class="faixa duas">
+<section class="escuro"><div class="faixa vitrine">
 <div>
 <h2>Limas Vono</h2>
 <p>Criei um sistema de limas rotatórias em que o kit é escolhido pela anatomia do canal. O Small, em 21 mm e 25 mm, é o de canais curvos e atrésicos, como o MV2.</p>
-<p><a href="/artigos/limas-vono-small-21mm-mv2/">Como usar a Vono Small no MV2</a></p>
-</div>
 ${KIT}
+<p class="acoes"><a class="botao claro" href="/artigos/limas-vono-small-21mm-mv2/">Como usar no MV2</a> <a href="${LINKS.small}">Ver o kit na loja</a></p>
+</div>
+<img src="/img/caixa-vono-small.webp" width="723" height="512" loading="lazy" alt="Caixa azul do Kit Vono Small, com a frase Precisão para canais curvos e atrésicos">
 </div></section>
 <section class="faixa duas bloco">
 <div><h2>Super-Bond Lab</h2>

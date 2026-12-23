@@ -194,17 +194,22 @@ export const ARTIGOS = [
   conflito: 'Filipe Martins Vono é o criador das Limas Vono e tem interesse comercial no produto descrito neste artigo.',
   corpo: `
 <h2>O que vem no Kit Vono Small?</h2>
-<div class="tabela" tabindex="0" role="region" aria-label="Limas do Kit Vono Small">
+<div class="tabela limas-kit" tabindex="0" role="region" aria-label="Limas do Kit Vono Small">
 <table>
-<thead><tr><th scope="col">Lima</th><th scope="col">Ponta</th><th scope="col">Conicidade</th><th scope="col">Função</th></tr></thead>
+<thead><tr><th scope="col">Lima</th><th scope="col">Anel</th><th scope="col">Ponta</th><th scope="col">Conicidade</th><th scope="col">Torque</th><th scope="col">Função</th></tr></thead>
 <tbody>
-<tr><th scope="row"><i class="iso branco"></i>15.08</th><td>0,15 mm</td><td>8%</td><td>Abrir os terços cervical e médio</td></tr>
-<tr><th scope="row"><i class="iso branco"></i>15.03</th><td>0,15 mm</td><td>3%</td><td>Criar o caminho até o comprimento de trabalho</td></tr>
-<tr><th scope="row"><i class="iso amarelo"></i>20.04</th><td>0,20 mm</td><td>4%</td><td>Modelar</td></tr>
-<tr><th scope="row"><i class="iso vermelho"></i>25.04</th><td>0,25 mm</td><td>4%</td><td>Finalizar, se a anatomia permitir</td></tr>
+<tr><th scope="row">15.08</th><td>Sem anel</td><td>0,15 mm</td><td>8%</td><td>2 N·cm</td><td>Abrir os terços cervical e médio</td></tr>
+<tr><th scope="row">15.03</th><td><i class="iso branco"></i>Branco</td><td>0,15 mm</td><td>3%</td><td>1,2 N·cm</td><td>Criar o caminho até o comprimento de trabalho</td></tr>
+<tr><th scope="row">20.04</th><td><i class="iso amarelo"></i>Amarelo</td><td>0,20 mm</td><td>4%</td><td>2 N·cm</td><td>Modelar</td></tr>
+<tr><th scope="row">25.04</th><td><i class="iso vermelho"></i>Vermelho</td><td>0,25 mm</td><td>4%</td><td>2 N·cm</td><td>Finalizar, se a anatomia permitir</td></tr>
 </tbody>
 </table>
 </div>
+<p>A rotação é de <strong>350 rpm</strong> para as quatro limas. Torque e rotação são os impressos na caixa do kit; confira sempre a embalagem que você tem em mãos.</p>
+<figure class="foto">
+<img src="/img/kit-vono-small-aberto.jpg" width="408" height="604" loading="lazy" alt="Kit Vono Small aberto, com as quatro limas na bandeja preta e os anéis branco, amarelo e vermelho">
+<figcaption>Kit Vono Small aberto. Da esquerda para a direita: 15.08 (sem anel), 15.03, 20.04 e 25.04.</figcaption>
+</figure>
 <p>O primeiro número é o diâmetro da ponta em centésimos de milímetro. O segundo é a conicidade: 4% significa 0,04 mm a mais de diâmetro a cada milímetro. O kit é vendido em <a href="${LINKS.small}">21 mm e 25 mm</a>.</p>
 
 <h2>Por que 21 mm no MV2?</h2>
@@ -247,12 +252,13 @@ export const ARTIGOS = [
 <li><strong>25.04</strong> até o comprimento de trabalho, se a curvatura permitir. Em curvas severas, parar na 20.04 é uma escolha válida.</li>
 <li><a href="/artigos/ativacao-da-irrigacao-endodontia/">Irrigação final com ativação</a>.</li>
 </ol>
-<p>Avance em movimentos curtos e sem pressão. Limpe a lima, irrigue e recapitule com uma #10 a cada retirada. Se a lima travar, volte à manual. Descarte qualquer instrumento deformado e siga o torque e a rotação da ficha do kit.</p>
+<p>Avance em movimentos curtos e sem pressão. Limpe a lima, irrigue e recapitule com uma #10 a cada retirada. Se a lima travar, volte à manual. Descarte qualquer instrumento deformado e respeite o torque e a rotação da caixa.</p>
 
 <h2>O que a evidência permite dizer?</h2>
 <p>O relato de 2025 descreve um caso, em sessão única, com boa modelagem dos quatro canais, inclusive o MV2 [[caso]]. Um relato mostra que a sequência é viável. Ele não prova superioridade sobre outros sistemas. Um estudo com microtomografia lembra ainda que, nas quatro técnicas testadas, 35% ou mais da superfície do canal ficou sem toque [[peters]]. A lima abre o espaço, e a irrigação completa a limpeza.</p>`,
   faq: [
     ['Quais limas vêm no Kit Vono Small?', 'Quatro limas rotatórias de NiTi: 15.08, 15.03, 20.04 e 25.04. O kit é vendido em 21 mm e em 25 mm.'],
+    ['Qual o torque e a rotação das limas Vono Small?', '350 rpm para as quatro limas. O torque é de 1,2 N·cm para a 15.03 e de 2 N·cm para a 15.08, a 20.04 e a 25.04, conforme impresso na caixa do kit.'],
     ['Quem criou as Limas Vono?', 'Filipe Martins Vono, cirurgião-dentista (CRO-MG 41215), especialista em Endodontia e mestre em Odontologia, de Belo Horizonte.'],
     ['Qual a diferença entre Vono Small e Vono Medium?', 'O Small usa conicidades menores (15.08, 15.03, 20.04 e 25.04) e é voltado a canais curvos e atrésicos. O Medium é o kit de uso diário, para a maioria dos molares e pré-molares.'],
   ],
