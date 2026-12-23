@@ -1,0 +1,249 @@
+# Limas Vono Small no Blender (Cycles). Unidade: 1 = 1 mm. O eixo da lima e Z, com a ponta em z = 0.
+# Uso: blender -b -P limas_blender.py -- <cena> <saida.png> [escala%] [amostras]
+# Cenas: 15.08 | 15.03 | 20.04 | 25.04 (peca isolada), macro, mesa
+import sys
+from math import atan, tau
+
+import bpy
+import numpy as np
+from mathutils import Euler, Matrix, Vector
+
+arg = sys.argv[sys.argv.index('--') + 1:]
+CENA, SAIDA = arg[0], arg[1]
+ESCALA = int(arg[2]) if len(arg) > 2 else 100
+AMOSTRAS = int(arg[3]) if len(arg) > 3 else 256
+
+# A 15.08 e mais curta e nao tem anel nem marcas de profundidade, como na foto real do kit.
+LIMAS = {
+    '15.08': dict(ponta=.15, con=.08, corte=13.6, total=18.6, haste=.50, anel=None),
+    '15.03': dict(ponta=.15, con=.03, corte=16, total=25, haste=.42, anel=(.93, .95, .97)),
+    '20.04': dict(ponta=.20, con=.04, corte=16, total=25, haste=.48, anel=(.93, .50, .0)),
+    '25.04': dict(ponta=.25, con=.04, corte=16, total=25, haste=.50, anel=(.62, .008, .015)),
+}
+F, CABO = 1.175, 13.2
+
+
+def suave(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def material(nome, cor, metal=0., rug=.3, verniz=0., riscos=0., eixo=None):
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (*cor, 1)
+    p.inputs['Metallic'].default_value = metal
+    p.inputs['Roughness'].default_value = rug
+    p.inputs['Coat Weight'].default_value = verniz
+    p.inputs['Coat Roughness'].default_value = .08
+    if riscos:  # marcas finas de usinagem
+        co = nt.nodes.new('ShaderNodeTexCoord')
+        mp = nt.nodes.new('ShaderNodeMapping')
+        mp.inputs['Scale'].default_value = eixo
+        ru = nt.nodes.new('ShaderNodeTexNoise')
+        ru.inputs['Scale'].default_value = 1
+        ru.inputs['Detail'].default_value = 3
+        bu = nt.nodes.new('ShaderNodeBump')
+        bu.inputs['Strength'].default_value = riscos
+        bu.inputs['Distance'].default_value = .01
+        nt.links.new(co.outputs['Object'], mp.inputs['Vector'])
+        nt.links.new(mp.outputs['Vector'], ru.inputs['Vector'])
+        nt.links.new(ru.outputs['Fac'], bu.inputs['Height'])
+        nt.links.new(bu.outputs['Normal'], p.inputs['Normal'])
+    return m
+
+
+def revolucao(nome, z, raio, mats, na=128, qual=None):
+    """Superficie de revolucao com raio livre raio(z, angulo)."""
+    a = np.arange(na) / na * tau
+    Z, A = np.meshgrid(z, a, indexing='ij')
+    R = np.maximum(raio(Z, A), 0)
+    v = np.stack([R * np.cos(A), R * np.sin(A), Z], -1).reshape(-1, 3)
+    i, j = np.meshgrid(np.arange(len(z) - 1), np.arange(na), indexing='ij')
+    k = (j + 1) % na
+    q = np.stack([i * na + j, i * na + k, (i + 1) * na + k, (i + 1) * na + j], -1).reshape(-1, 4)
+    me = bpy.data.meshes.new(nome)
+    me.vertices.add(len(v))
+    me.vertices.foreach_set('co', v.ravel())
+    me.loops.add(q.size)
+    me.loops.foreach_set('vertex_index', q.ravel())
+    me.polygons.add(len(q))
+    me.polygons.foreach_set('loop_start', np.arange(0, q.size, 4))
+    for m in mats:
+        me.materials.append(m)
+    if qual is not None:
+        me.polygons.foreach_set('material_index', np.repeat(qual((z[:-1] + z[1:]) / 2), na).astype('i4'))
+    me.update(calc_edges=True)
+    me.validate()
+    me.shade_smooth()
+    o = bpy.data.objects.new(nome, me)
+    bpy.context.collection.objects.link(o)
+    return o
+
+
+def lima(nome, m):
+    L = LIMAS[nome]
+    corte, total, haste = L['corte'], L['total'], L['haste']
+
+    def giro(z):
+        p0, p1 = 1.15, 2.9
+        k = (p1 - p0) / corte
+        return tau / k * np.log((p0 + k * np.minimum(z, corte)) / p0)
+
+    def corpo(z, a):
+        env = np.minimum((L['ponta'] + L['con'] * np.minimum(z, corte)) / 2, .56)
+        T = tau / 3
+        t = np.mod(a + giro(z), T)
+        s = env * (.20 + .80 * .5 / np.cos(t - T / 2))          # secao triangular
+        s = np.minimum(s, env * .985)                            # guia radial estreita na aresta
+        fim = suave(corte - 1.8, corte + .5, z)
+        return (s * (1 - fim) + haste * fim) * np.sqrt(np.clip(z / (env * 1.7), 0, 1))
+
+    marcas = (18, 19, 20, 22) if L['anel'] else ()
+    partes = [revolucao('corpo', np.linspace(0, total, 3000), corpo, [m['niti'], m['marca']], 96,
+                        lambda z: np.any([np.abs(z - q) < .15 for q in marcas], axis=0) if marcas else np.zeros_like(z))]
+
+    def cabo(z, a):
+        u = z - total
+        r = np.full_like(u, F)
+        r = np.where(u < 0, haste + (F - haste) * suave(-.5, 0, u), r)
+        for q in (.0, 6.7, 7.6, 10.5, 11.3):                     # chanfros
+            r = r - .045 * np.exp(-((u - q) / .05) ** 2)
+        r = np.where((u > 6.72) & (u < 7.58), F * .94, r)
+        r = np.where((u > 10.55) & (u < 11.25), F * .74, r)
+        r = np.where(u > 12.6, r * np.sqrt(np.clip(1 - ((u - 12.6) / .6) ** 2 * .6, 0, 1)), r)
+        k = np.cos(a - .7)
+        r = np.where((u > 9.3) & (k * r > .66), .66 / np.maximum(k, .2), r)  # face plana do encaixe
+        return np.where(u >= CABO - 1e-4, 0, r)
+
+    partes.append(revolucao('cabo', np.linspace(total - .5, total + CABO, 1400), cabo, [m['aco']], 160))
+    if L['anel']:
+        mat = material('anel ' + nome, L['anel'], 0, .28, .6)
+        zz = np.linspace(total + 6.76, total + 7.54, 40)
+        partes.append(revolucao('anel', zz, lambda z, a: F * (.95 + .07 * np.sqrt(np.clip(1 - ((z - total - 7.15) / .39) ** 2, 0, 1))), [mat], 160))
+
+    s0, s1, RS, b = total - 1.75, total - .15, 1.92, .24
+    def cursor(z, a):
+        d = np.minimum(z - s0, s1 - z)
+        r = np.where(d < b, RS - b + np.sqrt(np.clip(b * b - (b - d) ** 2, 0, None)), RS)
+        return np.where(d <= 1e-6, .4, r)
+    partes.append(revolucao('cursor', np.linspace(s0, s1, 160), cursor, [m['silicone']], 160))
+
+    pai = bpy.data.objects.new(nome, None)
+    bpy.context.collection.objects.link(pai)
+    for p in partes:
+        p.parent = pai
+    return pai
+
+
+def luz(cor, potencia, larg, alt, pos, alvo=(0, 0, 0)):
+    d = bpy.data.lights.new('luz', 'AREA')
+    d.shape, d.size, d.size_y, d.energy, d.color = 'RECTANGLE', larg, alt, potencia, cor
+    o = bpy.data.objects.new('luz', d)
+    o.location = pos
+    o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
+    o.visible_camera = False
+    bpy.context.collection.objects.link(o)
+
+
+def camera(pos, alvo, lente=None, orto=None, foco=None, f=None):
+    d = bpy.data.cameras.new('cam')
+    o = bpy.data.objects.new('cam', d)
+    bpy.context.collection.objects.link(o)
+    o.location = pos
+    o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
+    d.clip_start, d.clip_end = .1, 1000
+    if orto:
+        d.type, d.ortho_scale = 'ORTHO', orto
+    if lente:
+        d.lens = lente
+    if foco:
+        d.dof.use_dof = True
+        d.dof.focus_distance = (Vector(foco) - Vector(pos)).dot((Vector(alvo) - Vector(pos)).normalized())
+        d.dof.aperture_fstop = f
+    bpy.context.scene.camera = o
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+cena = bpy.context.scene
+r = cena.render
+r.engine = 'CYCLES'
+cena.cycles.device = 'CPU'
+cena.cycles.samples = AMOSTRAS
+cena.cycles.use_adaptive_sampling = True
+cena.cycles.adaptive_threshold = .01
+cena.cycles.use_denoising = True
+cena.cycles.denoiser = 'OPENIMAGEDENOISE'
+cena.cycles.sample_clamp_indirect = 8
+cena.view_settings.view_transform = 'Khronos PBR Neutral'
+r.image_settings.file_format = 'PNG'
+r.image_settings.color_mode = 'RGBA'
+r.resolution_percentage = ESCALA
+r.film_transparent = True
+r.filepath = SAIDA
+
+mundo = bpy.data.worlds.new('mundo')
+cena.world = mundo
+mundo.use_nodes = True
+fundo = mundo.node_tree.nodes['Background']
+fundo.inputs['Color'].default_value = (.045, .11, .21, 1)
+fundo.inputs['Strength'].default_value = .9
+
+m = dict(
+    niti=material('niti', (.80, .82, .85), 1, .17, 0, .10, (3, 3, 60)),
+    aco=material('aco', (.80, .775, .75), 1, .16, 0, .06, (2, 2, 90)),
+    marca=material('marca', (.008, .009, .012), 0, .4),
+    silicone=material('silicone', (.86, .89, .92), 0, .38, .15),
+)
+
+if CENA in LIMAS:
+    # peca em pe, ponta para baixo, todas alinhadas pelo cabo e na mesma escala
+    o = lima(CENA, m)
+    o.location.z = -LIMAS[CENA]['total']
+    o.rotation_euler.z = .5
+    r.resolution_x, r.resolution_y = 300, 2400
+    camera((0, -120, -5.9), (0, 0, -5.9), orto=40)
+    luz((1, 1, 1), 9000, 5, 46, (-17, -13, -4), (0, 0, -6))
+    luz((.80, .92, 1), 2600, 1.6, 46, (9, -20, -4), (0, 0, -6))
+    luz((.10, .58, .85), 9000, 6, 46, (17, 9, -4), (0, 0, -6))
+    luz((1, 1, 1), 2500, 14, 8, (0, -6, 26), (0, 0, 8))
+elif CENA == 'macro':
+    pos = [('25.04', 0, 0, 0), ('20.04', -3.3, 4.0, .05), ('15.03', 3.4, 5.2, -.05), ('15.08', -7.0, 9.0, .09)]
+    g = bpy.data.objects.new('g', None)
+    bpy.context.collection.objects.link(g)
+    for n, x, y, giro in pos:
+        o = lima(n, m)
+        o.parent = g
+        o.location = (x, y, {'20.04': 1.6, '15.03': 2.2, '15.08': -.5}.get(n, 0))
+        o.rotation_euler = (0, giro, x)
+    g.rotation_euler.y = .95
+    r.resolution_x, r.resolution_y = 2400, 1350
+    camera((7.4, -31, 5.0), (9.6, 0, 6.4), lente=78, foco=(8.6, -.4, 6.2), f=.055)
+    luz((1, 1, 1), 5200, 5, 26, (-14, -15, 14), (8, 0, 6))
+    luz((.85, .94, 1), 1500, 2, 26, (20, -22, 2), (8, 0, 6))
+    luz((.10, .58, .85), 6500, 8, 26, (26, 12, 4), (8, 0, 6))
+    luz((1, 1, 1), 2600, 26, 5, (8, 0, 28), (8, 0, 6))
+else:
+    # mesa: as quatro limas deitadas sobre uma placa azul polida
+    r.film_transparent = False
+    fundo.inputs['Color'].default_value = (.0016, .0062, .0225, 1)
+    fundo.inputs['Strength'].default_value = 1
+    bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, 0))
+    bpy.context.object.data.materials.append(material('placa', (.0025, .012, .042), 0, .22, .25))
+    incl = atan((1.92 - F) / 11.5)                               # apoiada no cursor e no fim do cabo
+    for i, n in enumerate(['15.08', '15.03', '20.04', '25.04']):
+        o = lima(n, m)
+        t = LIMAS[n]['total']
+        base = Matrix.Translation((0, i * -5.6, 1.92)) @ Euler((0, 0, -.10 + .012 * i)).to_matrix().to_4x4()
+        # Z da lima vai para +X; a ponta fica a esquerda e o cursor na origem
+        o.matrix_world = base @ Matrix.Rotation(tau / 4 + incl, 4, 'Y') @ Matrix.Rotation(1.0 + i, 4, 'Z') @ Matrix.Translation((0, 0, -(t - .95)))
+    r.resolution_x, r.resolution_y = 2400, 1200
+    camera((-17, -47, 24), (-4.5, -8.0, 1.0), lente=62, foco=(-7, -14, 1.8), f=.16)
+    luz((1, 1, 1), 11000, 44, 5, (-6, 16, 24), (-4, -8, 1))
+    luz((.80, .92, 1), 4200, 5, 26, (-36, -18, 20), (-4, -8, 1))
+    luz((.06, .50, .80), 9000, 7, 34, (34, 8, 12), (0, -8, 1))
+
+bpy.ops.render.render(write_still=True)
+print('pronto', CENA)
