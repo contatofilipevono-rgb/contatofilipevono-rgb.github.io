@@ -269,7 +269,7 @@ else:
     fundo.inputs['Strength'].default_value = 1
     bpy.ops.mesh.primitive_plane_add(size=900, location=(0, 0, 0))
     placa = bpy.context.object
-    placa.data.materials.append(material('placa', (.0022, .0105, .036), 0, .26, .2))
+    placa.data.materials.append(material('placa', (.0022, .0105, .036), 0, .40, .12))
     incl = atan((1.92 - F) / 11.5)                               # apoiada no cursor e no fim do cabo
     for i, n in enumerate(['15.08', '15.03', '20.04', '25.04']):
         o = lima(n, m)
@@ -282,12 +282,14 @@ else:
         if o.type == 'MESH' and o is not placa:
             pecas.objects.link(o)
     r.resolution_x, r.resolution_y = 2400, 1200
-    camera((-34, -66, 44), (-13.5, -6.5, .5), lente=48, foco=(-6, -10, 1.9), f=.07)
-    luz((1, 1, 1), 26000, 70, 22, (-8, 26, 44), (-4, -7, 1), pecas)     # teto difuso, so no metal
-    luz((.80, .92, 1), 9000, 12, 50, (-60, -20, 34), (-6, -7, 1), pecas)
-    luz((1, 1, 1), 5000, 60, 10, (-4, -60, 26), (-4, -7, 1), pecas)
-    luz((.10, .45, .85), 15000, 40, 30, (30, 40, 34), (6, -4, 0))        # clarao azul na placa
-    luz((.06, .50, .80), 8000, 8, 44, (44, 4, 14), (0, -7, 1), pecas)
+    camera((-31, -66, 44), (-10.5, -6.5, .5), lente=47, foco=(-6, -10, 1.9), f=.07)
+    # o metal deitado reflete um arco do fundo ao teto: painel de fundo, faixa clara e teto suave, so nas pecas
+    luz((.62, .84, 1), 17000, 130, 40, (0, 78, 38), (-4, -7, 1), pecas)
+    luz((1, 1, 1), 8500, 90, 14, (-6, 30, 50), (-4, -7, 1), pecas)
+    luz((.86, .94, 1), 10500, 120, 50, (0, -14, 72), (-4, -7, 1), pecas)
+    luz((1, 1, 1), 3500, 60, 12, (-4, -60, 26), (-4, -7, 1), pecas)
+    luz((.80, .92, 1), 5000, 12, 50, (-60, -20, 34), (-6, -7, 1), pecas)
+    luz((.10, .45, .85), 17000, 60, 36, (26, 46, 36), (6, -2, 0))       # clarao azul na placa
 
 bpy.ops.render.render(write_still=True)
 print('pronto', CENA)
