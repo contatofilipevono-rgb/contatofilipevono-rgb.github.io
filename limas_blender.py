@@ -188,12 +188,46 @@ mundo = bpy.data.worlds.new('mundo')
 cena.world = mundo
 mundo.use_nodes = True
 fundo = mundo.node_tree.nodes['Background']
-fundo.inputs['Color'].default_value = (.045, .11, .21, 1)
-fundo.inputs['Strength'].default_value = .9
+
+
+def estudio(forca, paradas):
+    """Estudio em volta da peca: faixas suaves de luz por azimute (0,5 = lado da camera). E o que o metal reflete."""
+    nt = mundo.node_tree
+    co = nt.nodes.new('ShaderNodeTexCoord')
+    se = nt.nodes.new('ShaderNodeSeparateXYZ')
+    neg = nt.nodes.new('ShaderNodeMath')
+    neg.operation, neg.inputs[1].default_value = 'MULTIPLY', -1
+    at = nt.nodes.new('ShaderNodeMath')
+    at.operation = 'ARCTAN2'
+    fr = nt.nodes.new('ShaderNodeMath')
+    fr.operation = 'MULTIPLY_ADD'
+    fr.inputs[1].default_value, fr.inputs[2].default_value = 1 / tau, .5
+    ra = nt.nodes.new('ShaderNodeValToRGB')
+    ra.color_ramp.interpolation = 'EASE'
+    e = ra.color_ramp.elements
+    while len(e) < len(paradas):
+        e.new(.5)
+    for q, (x, c) in zip(e, paradas):
+        q.position = x
+    for q, (x, c) in zip(e, paradas):
+        q.color = (*c, 1)
+    nt.links.new(co.outputs['Generated'], se.inputs[0])
+    nt.links.new(se.outputs['Y'], neg.inputs[0])
+    nt.links.new(se.outputs['X'], at.inputs[0])
+    nt.links.new(neg.outputs[0], at.inputs[1])
+    nt.links.new(at.outputs[0], fr.inputs[0])
+    nt.links.new(fr.outputs[0], ra.inputs[0])
+    nt.links.new(ra.outputs['Color'], fundo.inputs['Color'])
+    fundo.inputs['Strength'].default_value = forca
+
+
+PRODUTO = [(0, (.10, .16, .24)), (.10, (.03, .05, .09)), (.24, (.55, .60, .66)), (.36, (1, 1, 1)), (.44, (.62, .66, .70)),
+           (.52, (.10, .12, .16)), (.62, (.20, .24, .29)), (.72, (.62, .70, .78)), (.80, (.12, .16, .22)), (.86, (.02, .04, .08)),
+           (.93, (.10, .42, .62)), (1, (.10, .16, .24))]
 
 m = dict(
-    niti=material('niti', (.80, .82, .85), 1, .17, 0, .10, (3, 3, 60)),
-    aco=material('aco', (.80, .775, .75), 1, .16, 0, .06, (2, 2, 90)),
+    niti=material('niti', (.80, .81, .83), 1, .20, 0, .05, (3, 3, 60)),
+    aco=material('aco', (.80, .775, .75), 1, .19, 0, .03, (2, 2, 90)),
     marca=material('marca', (.008, .009, .012), 0, .4),
     silicone=material('silicone', (.86, .89, .92), 0, .38, .15),
 )
@@ -205,10 +239,9 @@ if CENA in LIMAS:
     o.rotation_euler.z = .5
     r.resolution_x, r.resolution_y = 300, 2400
     camera((0, -120, -5.9), (0, 0, -5.9), orto=40)
-    luz((1, 1, 1), 9000, 5, 46, (-17, -13, -4), (0, 0, -6))
-    luz((.80, .92, 1), 2600, 1.6, 46, (9, -20, -4), (0, 0, -6))
-    luz((.10, .58, .85), 9000, 6, 46, (17, 9, -4), (0, 0, -6))
-    luz((1, 1, 1), 2500, 14, 8, (0, -6, 26), (0, 0, 8))
+    estudio(1.5, PRODUTO)
+    luz((1, 1, 1), 2600, 9, 46, (-17, -15, -4), (0, 0, -6))
+    luz((1, 1, 1), 1500, 14, 8, (0, -6, 26), (0, 0, 8))
 elif CENA == 'macro':
     pos = [('25.04', 0, 0, 0), ('20.04', -3.3, 4.0, .05), ('15.03', 3.4, 5.2, -.05), ('15.08', -7.0, 9.0, .09)]
     g = bpy.data.objects.new('g', None)
@@ -221,10 +254,10 @@ elif CENA == 'macro':
     g.rotation_euler.y = .95
     r.resolution_x, r.resolution_y = 2400, 1350
     camera((7.4, -31, 5.0), (9.6, 0, 6.4), lente=78, foco=(8.6, -.4, 6.2), f=.055)
-    luz((1, 1, 1), 5200, 5, 26, (-14, -15, 14), (8, 0, 6))
-    luz((.85, .94, 1), 1500, 2, 26, (20, -22, 2), (8, 0, 6))
-    luz((.10, .58, .85), 6500, 8, 26, (26, 12, 4), (8, 0, 6))
-    luz((1, 1, 1), 2600, 26, 5, (8, 0, 28), (8, 0, 6))
+    estudio(1.35, PRODUTO)
+    luz((1, 1, 1), 2600, 9, 26, (-14, -15, 14), (8, 0, 6))
+    luz((1, 1, 1), 2200, 26, 6, (8, 0, 28), (8, 0, 6))
+    luz((.10, .58, .85), 2600, 8, 26, (26, 12, 4), (8, 0, 6))
 else:
     # mesa: as quatro limas deitadas sobre uma placa azul polida
     r.film_transparent = False
