@@ -195,7 +195,7 @@ pagina({
 </div></section>
 <div id="curriculo">${curriculo(`<h2>Currículo</h2><p>Clínica de canal, sala de aula e pesquisa em Odontologia.</p><p><a href="/sobre/">Currículo completo</a><br><a href="${LINKS.lattes}">Lattes no CNPq</a></p>`)}</div>
 <section class="noite" id="limas">
-<div class="cena"><img src="/img/limas/cena.webp" width="2400" height="1200" loading="lazy" alt="As quatro limas do Kit Vono Small sobre uma superfície azul">
+<div class="cena"><span><img src="/img/limas/cena.webp" width="2040" height="1020" decoding="async" loading="lazy" alt="As quatro limas do Kit Vono Small sobre uma superfície azul"></span>
 <div class="faixa"><h2>Limas Vono</h2><p>O sistema que criei para escolher a lima pela anatomia do canal. O Small é o kit de canais curvos e atrésicos, como o MV2.</p></div></div>
 <div class="faixa">${PECAS}
 <p class="legenda">Kit Small, em 21 mm e 25 mm, a 350 rpm. Imagens em 3D, na mesma escala.</p>
