@@ -194,6 +194,7 @@ export const ARTIGOS = [
   conflito: 'Filipe Martins Vono é o criador das Limas Vono e tem interesse comercial no produto descrito neste artigo.',
   corpo: `
 <h2>O que vem no Kit Vono Small?</h2>
+<!--KIT-->
 <div class="tabela limas-kit" tabindex="0" role="region" aria-label="Limas do Kit Vono Small">
 <table>
 <thead><tr><th scope="col">Lima</th><th scope="col">Anel</th><th scope="col">Ponta</th><th scope="col">Conicidade</th><th scope="col">Torque</th><th scope="col">Função</th></tr></thead>

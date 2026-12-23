@@ -23,7 +23,7 @@ const PESSOA = {
   url: url('/sobre/'),
   image: url('/img/filipe-martins-vono.jpg'),
   jobTitle: ['Cirurgião-dentista', 'Endodontista', 'Professor de Odontologia'],
-  description: 'Cirurgião-dentista de Belo Horizonte (CRO-MG 41215), especialista em Endodontia, mestre em Odontologia pela PUC Minas, professor do UniBH e criador das Limas Vono.',
+  description: 'Cirurgião-dentista de Belo Horizonte (CRO-MG 41215), especialista em Endodontia, mestre em Odontologia pela PUC Minas, professor de graduação no UniBH e de pós-graduação na FUNORTE, criador das Limas Vono.',
   identifier: [
     { '@type': 'PropertyValue', propertyID: 'CRO-MG', value: '41215' },
     { '@type': 'PropertyValue', propertyID: 'Lattes iD', value: '7337230518767588', url: LINKS.lattes },
@@ -32,7 +32,15 @@ const PESSOA = {
     { '@type': 'CollegeOrUniversity', name: 'Pontifícia Universidade Católica de Minas Gerais (PUC Minas)' },
     { '@type': 'CollegeOrUniversity', name: 'Faculdade São Leopoldo Mandic' },
   ],
-  worksFor: { '@type': 'CollegeOrUniversity', name: 'Centro Universitário de Belo Horizonte (UniBH)' },
+  worksFor: [
+    { '@type': 'EmployeeRole', roleName: 'Professor de graduação em Odontologia', startDate: '2021', worksFor: { '@type': 'CollegeOrUniversity', name: 'Centro Universitário de Belo Horizonte (UniBH)' } },
+    { '@type': 'EmployeeRole', roleName: 'Professor de pós-graduação', worksFor: { '@type': 'CollegeOrUniversity', name: 'FUNORTE Belo Horizonte' } },
+  ],
+  hasCredential: [
+    { '@type': 'EducationalOccupationalCredential', credentialCategory: 'Mestrado', name: 'Mestrado em Odontologia, PUC Minas', dateCreated: '2023' },
+    { '@type': 'EducationalOccupationalCredential', credentialCategory: 'Especialização', name: 'Especialização em Endodontia, São Leopoldo Mandic', dateCreated: '2014' },
+    { '@type': 'EducationalOccupationalCredential', credentialCategory: 'Graduação', name: 'Graduação em Odontologia, PUC Minas', dateCreated: '2012' },
+  ],
   workLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Belo Horizonte', addressRegion: 'MG', addressCountry: 'BR' } },
   knowsAbout: ['Endodontia', 'Dente trincado', 'Fratura radicular vertical', 'Super-Bond (4-META/MMA-TBB)', 'Canal MV2', 'Instrumentação rotatória', 'Ativação da irrigação', 'Retratamento endodôntico', 'Agenesia dentária'],
   knowsLanguage: 'pt-BR',
@@ -44,7 +52,7 @@ const perguntasLD = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a])
 
 
 function pagina({ caminho, titulo, descricao, ld, corpo, tipo = 'website', atual = '', indexar = true, extraHead = '' }) {
-  const nav = [['/sobre/', 'Sobre'], ['/artigos/', 'Artigos']]
+  const nav = [['/sobre/', 'Currículo'], ['/#limas', 'Limas'], ['/artigos/', 'Artigos']]
     .map(([h, t]) => `<a href="${h}"${atual === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const html = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -66,7 +74,7 @@ ${indexar ? `<link rel="canonical" href="${url(caminho)}">` : ''}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#071B3B">
+<meta name="theme-color" content="#DEE9F2">
 ${extraHead}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Artigos de Filipe Martins Vono" href="/feed.xml">
 <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -76,14 +84,14 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <header class="topo"><div class="faixa">
-<a class="marca" href="/">${V}Filipe Martins Vono</a>
+<a class="marca" href="/" aria-label="Filipe Martins Vono, início">${V}<span>Filipe Martins Vono</span></a>
 <nav aria-label="Principal">${nav}</nav>
 </div></header>
 <main id="conteudo">
 ${corpo}
 </main>
 <footer class="rodape"><div class="faixa">
-<p><strong>Filipe Martins Vono</strong><br>Cirurgião-dentista, CRO-MG 41215<br>Belo Horizonte, MG</p>
+<p><strong>Filipe Martins Vono</strong>Cirurgião-dentista, CRO-MG 41215<br>Belo Horizonte, MG</p>
 <ul>
 <li><a href="${LINKS.youtube}" rel="me">YouTube</a></li>
 <li><a href="${LINKS.instagram}" rel="me">Instagram</a></li>
@@ -101,16 +109,42 @@ ${corpo}
   else writeFileSync(saida + caminho, html);
 }
 
-const KIT = `<svg class="limas" viewBox="0 0 640 250" role="img" aria-labelledby="kt kd">
-<title id="kt">As quatro limas do Kit Vono Small</title>
-<desc id="kd">Limas 15.08 sem anel, 15.03 com anel branco, 20.04 com anel amarelo e 25.04 com anel vermelho.</desc>
-${[['15.08', '#B9C6D6', 17], ['15.03', '#FFFFFF', 7.5], ['20.04', '#F2C200', 9.5], ['25.04', '#D5202B', 10.5]].map(([n, cor, e], i) => {
-  const y = 34 + i * 60;
-  return `<text x="0" y="${y + 6}">${n}</text><rect x="76" y="${y - 13}" width="96" height="26" rx="3" fill="#B9C6D6"/><rect x="152" y="${y - 13}" width="10" height="26" fill="${cor}"/><path d="M172 ${y - e} L628 ${y - 1.6} V${y + 1.6} L172 ${y + e}Z" fill="#35B4D8"/>`;
-}).join('')}
-</svg>`;
+// Limas renderizadas no Blender: ferramentas/limas_blender.py. A 15.08 é mais curta que as outras.
+const LIMAS_KIT = [
+  ['15.08', 'Abre os terços cervical e médio', '0,15 mm', '8%', '2 N·cm', 'sem anel, mais curta que as outras'],
+  ['15.03', 'Cria o caminho inicial', '0,15 mm', '3%', '1,2 N·cm', 'com anel branco'],
+  ['20.04', 'Modela o canal', '0,20 mm', '4%', '2 N·cm', 'com anel amarelo'],
+  ['25.04', 'Finaliza, se a anatomia permitir', '0,25 mm', '4%', '2 N·cm', 'com anel vermelho'],
+];
+const imgLima = ([n, , , , , alt]) => `<img src="/img/limas/${n.replace('.', '-')}.webp" width="150" height="1200" loading="lazy" alt="Lima Vono Small ${n}, ${alt}">`;
+const PECAS = `<ul class="pecas">${LIMAS_KIT.map((l) => `<li>${imgLima(l)}<b>${l[0]}</b><span class="faz">${l[1]}</span><dl><dt>Ponta</dt><dd>${l[2]}</dd><dt>Conicidade</dt><dd>${l[3]}</dd><dt>Torque</dt><dd>${l[4]}</dd></dl></li>`).join('')}</ul>`;
+const QUADRO = `<figure class="quadro"><ul>${LIMAS_KIT.map((l) => `<li>${imgLima(l)}${l[0]}</li>`).join('')}</ul><figcaption>As quatro limas na mesma escala. A 15.08 é mais curta e não tem anel. Ilustração 3D.</figcaption></figure>`;
 
+const VFUNDO = '<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M0 0h9.6L20 17.500 30.4 0H40L24 30h-8z"/></svg>';
 const V = '<svg class="v" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 0h9l12 19-6 9z"/><path d="M30 0h10L23 30h-9z"/></svg>';
+
+const linha = ([quando, titulo, onde, mais]) => `<li><span class="quando">${quando}</span><div><strong>${titulo}</strong><span class="onde">${onde}</span>${mais ? `<span class="mais">${mais}</span>` : ''}</div></li>`;
+const ENSINO = [
+  ['Desde 2021', 'Professor de graduação em Odontologia', 'Centro Universitário de Belo Horizonte (UniBH)', 'Orienta os alunos nos atendimentos da Clínica Integrada.'],
+  ['Atual', 'Professor de pós-graduação', 'FUNORTE, Belo Horizonte'],
+  ['2023 e 2024', 'Coorientador de trabalhos de conclusão de curso', 'UniBH', 'Endodontia guiada na remoção de pinos de fibra de vidro.'],
+];
+const FORMACAO = [
+  ['2021 a 2023', 'Mestrado em Odontologia', 'PUC Minas', 'Dissertação: caracterização físico-química de biomateriais xenógenos de origem bovina. Orientadora: Vânia Eloisa de Araújo Silva.'],
+  ['2012 a 2014', 'Especialização em Endodontia', 'São Leopoldo Mandic, 850 horas', 'Trabalho final: irrigação ultrassônica passiva na limpeza dos canais radiculares.'],
+  ['2008 a 2012', 'Graduação em Odontologia', 'PUC Minas', 'Monitor de Estomatologia e aluno da extensão clínica em Endodontia.'],
+];
+const PESQUISA = [
+  ['2025', 'Molar superior com quatro canais tratado com Limas Vono', 'Brazilian Journal of Implantology and Health Sciences', `Relato de caso, coautor. <a href="${LINKS.caso}">Ler o artigo</a>`],
+  ['2024', 'Dois trabalhos no congresso europeu de implantodontia, em Milão', 'European Association for Osseointegration', 'Biomateriais de origem bovina e regeneração óssea na peri-implantite.'],
+  ['2023 e 2024', 'Cinco trabalhos na reunião anual da SBPqO', 'Sociedade Brasileira de Pesquisa Odontológica', 'Biomateriais, cobertura radicular e peri-implantite.'],
+  ['Em andamento', 'Genes PAX9 e MSX1 na agenesia dentária', 'Estudo computacional com dados abertos', `Ainda não revisado por pares. <a href="${LINKS.agenesia}">Ver o projeto</a>`],
+];
+const curriculo = (cab) => `<div class="faixa bloco curriculo"><header>${cab}</header><div>
+<section><h3>Ensino</h3><ul class="linhas">${ENSINO.map(linha).join('')}</ul></section>
+<section><h3>Formação</h3><ul class="linhas">${FORMACAO.map(linha).join('')}</ul></section>
+<section id="pesquisa"><h3>Pesquisa</h3><ul class="linhas">${PESQUISA.map(linha).join('')}</ul></section>
+</div></div>`;
 
 const autorBox = `<aside class="autor" aria-labelledby="sobre-autor">
 <h2 id="sobre-autor">Sobre o autor</h2>
@@ -119,15 +153,15 @@ const autorBox = `<aside class="autor" aria-labelledby="sobre-autor">
 <div>
 <p class="nome"><a href="/sobre/" rel="author">Filipe Martins Vono</a></p>
 <p class="cargo">Cirurgião-dentista, endodontista e professor. CRO-MG 41215</p>
-<p>Formado pela PUC Minas, especialista em Endodontia pela São Leopoldo Mandic e mestre em Odontologia pela PUC Minas. É professor do Centro Universitário de Belo Horizonte (UniBH) desde 2021 e criador das Limas Vono. Trabalha com dentes trincados, canais de anatomia difícil e retratamentos, e desenvolveu o Super-Bond Lab, simulador gratuito para treinar o uso do Super-Bond.</p>
-<p class="links"><a href="/sobre/">Trajetória completa</a> <a href="${LINKS.lattes}">Lattes</a> <a href="${LINKS.youtube}">YouTube</a> <a href="${LINKS.instagram}">Instagram</a></p>
+<p>Formado pela PUC Minas, especialista em Endodontia pela São Leopoldo Mandic e mestre em Odontologia pela PUC Minas. É professor de graduação no Centro Universitário de Belo Horizonte (UniBH), desde 2021, e de pós-graduação na FUNORTE, em Belo Horizonte. Criou as Limas Vono. Trabalha com dentes trincados, canais de anatomia difícil e retratamentos, e desenvolveu o Super-Bond Lab, simulador gratuito para treinar o uso do Super-Bond.</p>
+<p class="links"><a href="/sobre/">Currículo completo</a> <a href="${LINKS.lattes}">Lattes</a> <a href="${LINKS.youtube}">YouTube</a> <a href="${LINKS.instagram}">Instagram</a></p>
 </div></div>
 </aside>`;
 
-const listaArtigos = (nivel) => `<ol class="lista">${ARTIGOS.map((a) => `<li><p class="tema">${a.tema}</p><${nivel}><a href="/artigos/${a.slug}/">${a.titulo}</a></${nivel}><p>${a.descricao}</p></li>`).join('')}</ol>`;
+const listaArtigos = (nivel) => `<ol class="artigos">${ARTIGOS.map((a, i) => `<li>${i ? '' : VFUNDO}<p class="tema">${a.tema}</p><${nivel}><a href="/artigos/${a.slug}/">${a.titulo}</a></${nivel}><p>${a.descricao}</p></li>`).join('')}</ol>`;
 
 function citar(a) {
-  return a.corpo.replace(/ ?\[\[(\w+)\]\]/g, (_, k) => {
+  return a.corpo.replace('<!--KIT-->', QUADRO).replace(/ ?\[\[(\w+)\]\]/g, (_, k) => {
     const n = a.refs.indexOf(k) + 1;
     if (!n) throw new Error(`${a.slug}: citação ${k} fora da lista`);
     return `<sup><a href="#ref-${n}" aria-label="Referência ${n}">${n}</a></sup>`;
@@ -143,42 +177,48 @@ writeFileSync(`${saida}/.nojekyll`, '');
 pagina({
   caminho: '/', tipo: 'profile',
   titulo: 'Filipe Martins Vono | Endodontista em Belo Horizonte',
-  descricao: 'Filipe Martins Vono é endodontista em Belo Horizonte, professor do UniBH e criador das Limas Vono. Artigos sobre dente trincado, Super-Bond, MV2 e irrigação.',
+  descricao: 'Filipe Martins Vono é endodontista em Belo Horizonte, professor do UniBH e da FUNORTE e criador das Limas Vono. Artigos sobre dente trincado e MV2.',
   ld: [SITE_LD, PESSOA],
-  corpo: `<section class="abertura"><div class="faixa">
-<div>
+  corpo: `<section class="abertura">${VFUNDO}<div class="faixa">
+<div class="dizeres">
 <h1>Filipe Martins Vono</h1>
-<p class="fala">Endodontista e professor em Belo Horizonte. Trabalho para manter dentes que costumam ser condenados: trincados, com canais escondidos ou já tratados sem sucesso.</p>
-<p class="acoes"><a class="botao" href="/artigos/">Ler os artigos</a> <a href="/sobre/">Conhecer a trajetória</a></p>
-<p class="registro">Cirurgião-dentista, CRO-MG 41215</p>
+<p class="fala">Endodontista em Belo Horizonte. Trato dentes que costumam ser condenados: trincados, com canais escondidos ou já tratados sem sucesso.</p>
+<dl class="cargos">
+<dt>Graduação</dt><dd>Professor do UniBH desde 2021</dd>
+<dt>Pós-graduação</dt><dd>Professor da FUNORTE, Belo Horizonte</dd>
+<dt>Título</dt><dd>Mestre em Odontologia, PUC Minas</dd>
+<dt>Criação</dt><dd>Limas Vono</dd>
+</dl>
+<p class="acoes"><a class="botao" href="#curriculo">Ver currículo</a> <a href="/artigos/">Ler os artigos</a> <span class="registro">CRO-MG 41215</span></p>
 </div>
-<img src="/img/filipe-martins-vono.jpg" width="900" height="1359" alt="Filipe Martins Vono sentado no consultório, de paletó azul" fetchpriority="high">
+<img class="retrato" src="/img/filipe-martins-vono-recorte.webp" width="900" height="1452" alt="Filipe Martins Vono, de paletó azul, sorrindo" fetchpriority="high">
+</div></section>
+<div id="curriculo">${curriculo(`<h2>Currículo</h2><p>Clínica de canal, sala de aula e pesquisa em Odontologia.</p><p><a href="/sobre/">Currículo completo</a><br><a href="${LINKS.lattes}">Lattes no CNPq</a></p>`)}</div>
+<section class="noite" id="limas">
+<div class="cena"><img src="/img/limas/cena.webp" width="2400" height="1200" loading="lazy" alt="As quatro limas do Kit Vono Small sobre uma superfície azul">
+<div class="faixa"><h2>Limas Vono</h2><p>O sistema que criei para escolher a lima pela anatomia do canal. O Small é o kit de canais curvos e atrésicos, como o MV2.</p></div></div>
+<div class="faixa">${PECAS}
+<p class="legenda">Kit Small, em 21 mm e 25 mm, a 350 rpm. Imagens em 3D, na mesma escala.</p>
+<div class="caixa"><div><h3>Pensado para canais como o MV2</h3>
+<p>O MV2 é o segundo canal da raiz mesiovestibular do molar superior, estreito e curvo. Escrevi um guia com a sequência das quatro limas e a escolha entre 21&nbsp;mm e 25&nbsp;mm.</p>
+<p class="acoes"><a class="botao" href="/artigos/limas-vono-small-21mm-mv2/">Ler o guia do MV2</a> <a href="${LINKS.small}">Ver o kit na loja</a></p></div>
+<img src="/img/caixa-vono-small.webp" width="723" height="512" loading="lazy" alt="Caixa azul do Kit Vono Small, com a frase Precisão para canais curvos e atrésicos"></div>
 </div></section>
 <section class="faixa bloco">
 <h2>Artigos</h2>
 ${listaArtigos('h3')}
 </section>
-<section class="escuro"><div class="faixa vitrine">
-<div>
-<h2>Limas Vono</h2>
-<p>Criei um sistema de limas rotatórias em que o kit é escolhido pela anatomia do canal. O Small, em 21 mm e 25 mm, é o de canais curvos e atrésicos, como o MV2.</p>
-${KIT}
-<p class="acoes"><a class="botao claro" href="/artigos/limas-vono-small-21mm-mv2/">Como usar no MV2</a> <a href="${LINKS.small}">Ver o kit na loja</a></p>
-</div>
-<img src="/img/caixa-vono-small.webp" width="723" height="512" loading="lazy" alt="Caixa azul do Kit Vono Small, com a frase Precisão para canais curvos e atrésicos">
-</div></section>
-<section class="faixa duas bloco">
+<section class="lab"><div class="faixa">
+<img src="/img/super-bond-lab.webp" width="1200" height="720" loading="lazy" alt="Kit de Super-Bond em 3D no simulador, com frascos, pó, seringa e medidor">
 <div><h2>Super-Bond Lab</h2>
-<p>Simulador 3D gratuito, em português, para praticar a manipulação do Super-Bond: dose, tempo de trabalho e preenchimento de um conduto com trinca.</p>
-<p><a href="${LINKS.simulador}">Abrir o simulador</a></p></div>
-<div><h2>Pesquisa</h2>
-<p>Sou coautor de um relato de caso sobre molar superior com quatro canais (2025). Estudo também variantes dos genes PAX9 e MSX1 na agenesia dentária, com dados abertos.</p>
-<p><a href="/sobre/#pesquisa">Ver publicações e projetos</a></p></div>
-</section>`,
+<p>Simulador 3D gratuito para treinar o Super-Bond antes de usar no paciente: dose, tempo de trabalho e preenchimento de um canal com trinca.</p>
+<p class="acoes"><a class="botao" href="${LINKS.simulador}">Abrir o simulador</a> <a href="/artigos/dente-trincado-super-bond/">Ler sobre dente trincado</a></p></div>
+</div></section>`,
 });
 
 const FAQ_SOBRE = [
-  ['Quem é Filipe Martins Vono?', 'Filipe Martins Vono é cirurgião-dentista (CRO-MG 41215), especialista em Endodontia e mestre em Odontologia. Atua em Belo Horizonte, é professor do UniBH e criou as Limas Vono.'],
+  ['Quem é Filipe Martins Vono?', 'Filipe Martins Vono é cirurgião-dentista (CRO-MG 41215), especialista em Endodontia e mestre em Odontologia. Atua em Belo Horizonte, é professor de graduação no UniBH e de pós-graduação na FUNORTE, e criou as Limas Vono.'],
+  ['Onde Filipe Vono dá aula?', 'No curso de graduação em Odontologia do Centro Universitário de Belo Horizonte (UniBH), desde 2021, e na pós-graduação da FUNORTE, em Belo Horizonte.'],
   ['Em que Filipe Vono é especialista?', 'Em Endodontia, a área que trata os canais dos dentes. Seus temas principais são dentes trincados, uso do Super-Bond, canal MV2, instrumentação rotatória e ativação da irrigação.'],
   ['Quem criou as Limas Vono?', 'As Limas Vono foram criadas por Filipe Martins Vono. O sistema tem os kits Small, Medium, Wide e Reciprocante, e a lima de glide path 20 Magic.'],
 ];
@@ -187,30 +227,32 @@ pagina({
   titulo: 'Sobre Filipe Martins Vono: endodontista e criador das Limas Vono',
   descricao: 'Formação, atuação, publicações e projetos de Filipe Martins Vono, cirurgião-dentista (CRO-MG 41215), endodontista e professor em Belo Horizonte.',
   ld: [{ '@type': 'ProfilePage', '@id': url('/sobre/'), url: url('/sobre/'), name: 'Sobre Filipe Martins Vono', inLanguage: 'pt-BR', dateModified: HOJE, isPartOf: { '@id': url('/#site') }, mainEntity: { '@id': PESSOA_ID } }, PESSOA, trilha([['Início', '/'], ['Sobre', '/sobre/']]), perguntasLD(FAQ_SOBRE)],
-  corpo: `<article class="texto">
-<header><h1>Sobre Filipe Martins Vono</h1>
-<p class="resumo">Filipe Martins Vono é cirurgião-dentista em Belo Horizonte (CRO-MG 41215), especialista em Endodontia e mestre em Odontologia. É professor do Centro Universitário de Belo Horizonte (UniBH) e criador das Limas Vono, um sistema de limas para tratamento de canal.</p></header>
-<img class="retrato" src="/img/filipe-martins-vono.jpg" width="900" height="1359" alt="Filipe Martins Vono no consultório">
-<h2>Formação</h2>
-<dl class="linha">
-<dt>2008 a 2012</dt><dd>Graduação em Odontologia, PUC Minas</dd>
-<dt>2012 a 2014</dt><dd>Especialização em Endodontia, São Leopoldo Mandic. Trabalho final: "Irrigação ultrassônica passiva na limpeza dos canais radiculares"</dd>
-<dt>2021 a 2023</dt><dd>Mestrado em Odontologia, PUC Minas</dd>
-</dl>
-<h2>Atuação</h2>
+  corpo: `<section class="perfil"><div class="faixa"><div class="dizeres">
+<h1>Sobre Filipe Martins Vono</h1>
+<p>Filipe Martins Vono é cirurgião-dentista em Belo Horizonte (CRO-MG 41215), especialista em Endodontia e mestre em Odontologia. É professor de graduação no UniBH e de pós-graduação na FUNORTE, e criador das Limas Vono.</p></div>
+<img src="/img/filipe-martins-vono-recorte.webp" width="900" height="1452" alt="Filipe Martins Vono, de paletó azul, sorrindo" fetchpriority="high"></div></section>
+${curriculo(`<h2>Currículo</h2><p>Dados do Lattes, atualizado em 26 de outubro de 2026, com a atuação atual na pós-graduação.</p><p><a href="${LINKS.lattes}">Lattes no CNPq</a></p>`)}
+<article class="texto">
+<h2 class="solto">Atuação clínica</h2>
+<p>Trabalha com endodontia, com foco em dentes trincados, retratamentos e canais de anatomia difícil. Ensina o diagnóstico e o tratamento de dentes trincados com o cimento adesivo Super-Bond (4-META/MMA-TBB) e criou o <a href="${LINKS.simulador}">Super-Bond Lab</a>, simulador 3D gratuito para treinar a técnica.</p>
+<h2>Limas Vono</h2>
+<p>Criou as <a href="${LINKS.loja}">Limas Vono</a>, com os kits Small, Medium, Wide e Reciprocante e a lima de glide path 20 Magic. Publica aulas no <a href="${LINKS.youtube}">canal Filipe Vono, no YouTube</a>.</p>
+<h2>Publicações</h2>
+<h3>Artigo em periódico</h3>
+<ul><li>Travassos RMC, <strong>Vono FM</strong>, Papini HM, et al. <a href="${LINKS.caso}">Tratamento endodôntico em sessão única do molar superior com quatro canais radiculares realizado com Lima Vono</a>. Brazilian Journal of Implantology and Health Sciences. 2025;7(3):1396-1404.</li></ul>
+<h3>Trabalhos em congressos</h3>
 <ul>
-<li><strong>Clínica:</strong> endodontia, com foco em dentes trincados, retratamentos e canais de anatomia difícil.</li>
-<li><strong>Ensino:</strong> professor do UniBH desde 2021, na Clínica Integrada. Também dá cursos e publica aulas no <a href="${LINKS.youtube}">canal Filipe Vono, no YouTube</a>.</li>
-<li><strong>Desenvolvimento:</strong> criador das <a href="${LINKS.loja}">Limas Vono</a>, nos kits Small, Medium, Wide e Reciprocante, e da lima de glide path 20 Magic.</li>
+<li>Abreu FAM, <strong>Vono FM</strong>, Cornacchia GM, et al. Physical-chemical characterization of xenogenous biomaterials of bovine origin. 31º congresso da European Association for Osseointegration, Milão. Clinical Oral Implants Research. 2024;35:78.</li>
+<li>Zenóbio EG, Ribeiro AO, Cornacchia GM, <strong>Vono FM</strong>, et al. Effectiveness of GRB in infra-bony defects in peri-implantities: systematic review. 31º congresso da European Association for Osseointegration, Milão. Clinical Oral Implants Research. 2024;35:188.</li>
+<li><strong>Vono FM</strong>, Cornacchia GM, Albuquerque VN, et al. Caracterização físico-química de biomateriais xenógenos de origem bovina. 41ª Reunião Anual da SBPqO, 2024.</li>
+<li>Resende DF, Albuquerque VN, Mendes PA, <strong>Vono FM</strong>, et al. Parâmetros periodontais na previsibilidade de cobertura radicular com enxerto de conjuntivo: revisão sistemática. 41ª Reunião Anual da SBPqO. Brazilian Oral Research. 2024;38:566.</li>
+<li>Albuquerque VN, Resende DF, Mendes PA, <strong>Vono FM</strong>, et al. Parâmetros periodontais na previsibilidade de cobertura radicular com uso de matriz colágena: revisão sistemática. 41ª Reunião Anual da SBPqO. Brazilian Oral Research. 2024;38:567.</li>
+<li>Resende DF, Albuquerque VN, Cançado RF, Carvalho MB, <strong>Vono FM</strong>, et al. Avaliação química e morfológica da associação de duas matrizes aloplásticas osteocondutivas com moléculas osteoindutivas. 40ª Reunião Anual da SBPqO. Brazilian Oral Research. 2023;37:39.</li>
+<li>Cornacchia GM, Ribeiro AO, <strong>Vono FM</strong>, et al. Eficácia da ROG no tratamento de defeitos infraósseos em peri-implantite: revisão sistemática. 40ª Reunião Anual da SBPqO. Brazilian Oral Research. 2023;37:111.</li>
+<li><strong>Vono FM.</strong> Reabilitação oral com prótese parcial removível provisória imediata. XVII Jornada Odontológica da PUC Minas. 2011;6:192-193.</li>
 </ul>
-<h2>Trabalho com dentes trincados e Super-Bond</h2>
-<p>Ensina o diagnóstico e o tratamento de dentes trincados com o cimento adesivo Super-Bond (4-META/MMA-TBB). Para que outros dentistas possam treinar antes de atender, criou o <a href="${LINKS.simulador}">Super-Bond Lab</a>, simulador 3D gratuito com guia de uso em português.</p>
-<h2 id="pesquisa">Publicações e pesquisa</h2>
-<ul>
-<li>Travassos RMC, <strong>Vono FM</strong>, Papini HM, et al. <a href="${LINKS.caso}">Tratamento endodôntico em sessão única do molar superior com quatro canais radiculares realizado com Lima Vono</a>. Brazilian Journal of Implantology and Health Sciences. 2025;7(3):1396-1404.</li>
-<li><strong>Vono FM.</strong> Reabilitação oral com prótese parcial removível provisória imediata. Resumos da XVII Jornada Odontológica da PUC Minas. 2011;6:192-193.</li>
-<li>Em andamento: <a href="${LINKS.agenesia}">variantes de PAX9 e MSX1 na agenesia dentária</a>, estudo computacional com dados e código abertos. Ainda não revisado por pares.</li>
-</ul>
+<h3>Material didático</h3>
+<ul><li><strong>Vono FM</strong>, Pires GR, Martins AS, et al. Aplicação clínica do PRF: levantamento de seio maxilar. Gotas de conhecimento em Odontologia, 2023.</li></ul>
 <p>Fora da Odontologia, mantém projetos abertos de matemática e computação no <a href="${LINKS.github}">GitHub</a>.</p>
 <h2>Artigos neste site</h2>
 <ul>${ARTIGOS.map((a) => `<li><a href="/artigos/${a.slug}/">${a.titulo}</a></li>`).join('')}</ul>
@@ -284,7 +326,7 @@ const md = (h) => h
   .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (_, u, t) => `[${t}](${u.startsWith('/') ? url(u) : u})`)
   .replace(/<\/?(strong|b)>/g, '**').replace(/<\/?em>/g, '*').replace(/<li>/g, '- ').replace(/<\/t[hd]>\s*<t[hd][^>]*>/g, ' | ')
   .replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
-const bio = `Filipe Martins Vono é cirurgião-dentista em Belo Horizonte, MG (CRO-MG 41215), especialista em Endodontia pela São Leopoldo Mandic e mestre em Odontologia pela PUC Minas. É professor do Centro Universitário de Belo Horizonte (UniBH) desde 2021, criador das Limas Vono e autor do simulador Super-Bond Lab. Temas principais: dente trincado, Super-Bond (4-META/MMA-TBB), canal MV2, instrumentação rotatória e ativação da irrigação.`;
+const bio = `Filipe Martins Vono é cirurgião-dentista em Belo Horizonte, MG (CRO-MG 41215), especialista em Endodontia pela São Leopoldo Mandic e mestre em Odontologia pela PUC Minas. É professor de graduação no Centro Universitário de Belo Horizonte (UniBH), desde 2021, e de pós-graduação na FUNORTE, em Belo Horizonte. É criador das Limas Vono e autor do simulador Super-Bond Lab. Temas principais: dente trincado, Super-Bond (4-META/MMA-TBB), canal MV2, instrumentação rotatória e ativação da irrigação.`;
 writeFileSync(`${saida}/llms.txt`, `# Filipe Martins Vono
 
 > ${bio}
