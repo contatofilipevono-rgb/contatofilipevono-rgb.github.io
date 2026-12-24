@@ -59,10 +59,12 @@ def material(nome, cor, metal=0., rug=.3, verniz=0., riscos=0., eixo=None):
     return m
 
 
-def revolucao(nome, z, raio, mats, na=128, qual=None, quina=None):
+def revolucao(nome, z, raio, mats, na=128, qual=None, quina=None, torce=None):
     """Superficie de revolucao com raio livre raio(z, angulo)."""
     a = np.arange(na) / na * tau
     Z, A = np.meshgrid(z, a, indexing='ij')
+    if torce:                                                    # a malha acompanha a helice: aresta lisa no macro
+        A = A + torce(Z)
     R = np.maximum(raio(Z, A), 0)
     v = np.stack([R * np.cos(A), R * np.sin(A), Z], -1).reshape(-1, 3)
     i, j = np.meshgrid(np.arange(len(z) - 1), np.arange(na), indexing='ij')
@@ -109,7 +111,7 @@ def lima(nome, m):
 
     marcas = (18, 19, 20, 22) if L['anel'] else ()
     partes = [revolucao('corpo', np.linspace(0, total, 3000), corpo, [m['niti'], m['marca']], 96,
-                        lambda z: np.any([np.abs(z - q) < .15 for q in marcas], axis=0) if marcas else np.zeros_like(z))]
+                        lambda z: np.any([np.abs(z - q) < .15 for q in marcas], axis=0) if marcas else np.zeros_like(z), torce=giro)]
 
     def cabo(z, a):
         u = z - total
