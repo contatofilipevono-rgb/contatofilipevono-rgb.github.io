@@ -245,8 +245,8 @@ if CENA in LIMAS:
     # peca em pe, ponta para baixo, todas alinhadas pelo cabo e na mesma escala
     o = lima(CENA, m)
     o.location.z = -LIMAS[CENA]['total']
-    def pose(k):                                                 # meia volta no sentido horario ate a pose parada
-        o.rotation_euler.z = .5 + (N - 1 - k) * tau / 48
+    def pose(k):                                                 # um terco de volta no sentido horario ate a pose parada
+        o.rotation_euler.z = .5 + (N - 1 - k) * tau / 72
     r.resolution_x, r.resolution_y = 300, 2400
     camera((0, -120, -5.9), (0, 0, -5.9), orto=40)
     estudio(1.5, PRODUTO)
@@ -277,9 +277,9 @@ else:
     TRILHO = {
         'mesa': [FIM, FIM],
         'anima': [(0, (15, -28, 8.5), (6.5, -13, 1.4), (8, -16.8, 2)), (.34, (-4, -28, 7.5), (-9.5, -14.5, 2.4), (-9, -16.6, 2.5)),
-                  (.62, (-21, -26, 7.5), (-19.5, -13.5, 3), (-20, -16.4, 3.2)), FIM],
+                  (.62, (-21, -26, 7.5), (-19.5, -13.5, 3), (-20, -16.4, 3.2)), (1, (-27, -55, 37), (-9.8, -8.2, .5), (-6, -10, 1.9))],
         'animam': [(0, (17, -32, 12), (6.5, -12.5, 1.4), (8, -16.8, 2)), (.34, (-4, -32, 11), (-9.5, -13.5, 2.4), (-9, -16.6, 2.5)),
-                   (.62, (-27, -28, 10), (-20.5, -13, 3), (-21, -16.4, 3.2)), (1, (-60, -40, 47), (-7, -7, 0), (-10, -8, 2))],
+                   (.62, (-27, -28, 10), (-20.5, -13, 3), (-21, -16.4, 3.2)), (1, (-47, -33, 38), (-6.5, -8.5, 0), (-10, -9, 2))],
     }[CENA]
     r.resolution_x, r.resolution_y = {'mesa': (2400, 1200), 'anima': (1600, 900), 'animam': (900, 1350)}[CENA]
     cam = camera(*FIM[1:3], lente=47, foco=FIM[3], f=.07)
@@ -311,6 +311,8 @@ else:
     luz((.86, .94, 1), 10500, 120, 50, (0, -14, 72), (-4, -7, 1), pecas)
     luz((1, 1, 1), 3500, 60, 12, (-4, -60, 26), (-4, -7, 1), pecas)
     luz((.80, .92, 1), 5000, 12, 50, (-60, -20, 34), (-6, -7, 1), pecas)
+    if CENA == 'animam':                                         # vista pela ponta: o cabo reflete o lado oposto
+        luz((.86, .94, 1), 9000, 70, 40, (62, 26, 46), (4, -7, 1), pecas)
     luz((.10, .45, .85), 17000, 60, 36, (26, 46, 36), (6, -2, 0))       # clarao azul na placa
 
 for k in QUADROS:
