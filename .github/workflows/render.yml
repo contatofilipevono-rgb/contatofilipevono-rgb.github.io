@@ -4,13 +4,18 @@ permissions: { contents: read }
 jobs:
   r:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: { linha: [1, 2, 3] }
     steps:
       - uses: actions/checkout@v4
       - run: |
           (sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3) > /dev/null &
           curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz | tar xJ
           wait
-          while read c q; do ./blender-4.5.0-linux-x64/blender -b --python-exit-code 1 -P limas_blender.py -- $c "$PWD/saida/$c/$c.png" $q < /dev/null | tail -3; done < cenas.txt
+          sed -n '${{ matrix.linha }}p' cenas.txt | tr ';' '\n' | while read c q; do ./blender-4.5.0-linux-x64/blender -b --python-exit-code 1 -P limas_blender.py -- $c "$PWD/saida" $q < /dev/null | grep -E 'pronto|Time:|Error|Traceback|File ' ; done
+          ls saida
       - uses: actions/upload-artifact@v4
-        with: { name: renders, path: saida }
+        with: { name: "r-${{ matrix.linha }}", path: saida }
