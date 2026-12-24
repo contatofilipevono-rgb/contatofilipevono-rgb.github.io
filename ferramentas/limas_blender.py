@@ -1,6 +1,7 @@
 # Limas Vono Small no Blender (Cycles). Unidade: 1 = 1 mm. O eixo da lima e Z, com a ponta em z = 0.
-# Uso: blender -b -P limas_blender.py -- <cena> <saida.png> [escala%] [amostras]
-# Cenas: 15.08 | 15.03 | 20.04 | 25.04 (peca isolada), macro, mesa
+# Uso: blender -b -P limas_blender.py -- <cena> <pasta> [escala%] [amostras] [quadros]
+# Cenas: 15.08 | 15.03 | 20.04 | 25.04 (peca isolada, 24 quadros de giro), mesa, anima e animam (96 quadros, deitada e em pe)
+# Quadros: fatia inicio:fim:passo ou lista separada por virgula. Sem ela, so o ultimo, que e a pose parada.
 import sys
 from math import atan, tau
 
@@ -12,13 +13,16 @@ arg = sys.argv[sys.argv.index('--') + 1:]
 CENA, SAIDA = arg[0], arg[1]
 ESCALA = int(arg[2]) if len(arg) > 2 else 100
 AMOSTRAS = int(arg[3]) if len(arg) > 3 else 256
+N = {'mesa': 1, 'anima': 96, 'animam': 96}.get(CENA, 24)
+FATIA = arg[4] if len(arg) > 4 else str(N - 1)
+QUADROS = list(range(N))[slice(*[int(x) if x else None for x in FATIA.split(':')])] if ':' in FATIA else [int(x) for x in FATIA.split(',')]
 
 # A 15.08 e mais curta e nao tem anel nem marcas de profundidade, como na foto real do kit.
 LIMAS = {
-    '15.08': dict(ponta=.15, con=.08, corte=13.6, total=18.6, haste=.50, anel=None),
-    '15.03': dict(ponta=.15, con=.03, corte=16, total=25, haste=.42, anel=(.93, .95, .97)),
-    '20.04': dict(ponta=.20, con=.04, corte=16, total=25, haste=.48, anel=(.93, .50, .0)),
-    '25.04': dict(ponta=.25, con=.04, corte=16, total=25, haste=.50, anel=(.62, .008, .015)),
+    '15.08': dict(ponta=.15, con=.08, passo=(3.0, 8.0), corte=13.6, total=18.6, haste=.50, anel=None),
+    '15.03': dict(ponta=.15, con=.03, passo=(2.4, 6.6), corte=16, total=25, haste=.42, anel=(.93, .95, .97)),
+    '20.04': dict(ponta=.20, con=.04, passo=(2.4, 6.6), corte=16, total=25, haste=.48, anel=(.93, .50, .0)),
+    '25.04': dict(ponta=.25, con=.04, passo=(2.4, 6.6), corte=16, total=25, haste=.50, anel=(.62, .008, .015)),
 }
 F, CABO = 1.175, 13.2
 
@@ -55,10 +59,12 @@ def material(nome, cor, metal=0., rug=.3, verniz=0., riscos=0., eixo=None):
     return m
 
 
-def revolucao(nome, z, raio, mats, na=128, qual=None, quina=None):
+def revolucao(nome, z, raio, mats, na=128, qual=None, quina=None, torce=None):
     """Superficie de revolucao com raio livre raio(z, angulo)."""
     a = np.arange(na) / na * tau
     Z, A = np.meshgrid(z, a, indexing='ij')
+    if torce:                                                    # a malha acompanha a helice: aresta lisa no macro
+        A = A + torce(Z)
     R = np.maximum(raio(Z, A), 0)
     v = np.stack([R * np.cos(A), R * np.sin(A), Z], -1).reshape(-1, 3)
     i, j = np.meshgrid(np.arange(len(z) - 1), np.arange(na), indexing='ij')
@@ -89,15 +95,15 @@ def lima(nome, m):
     L = LIMAS[nome]
     corte, total, haste = L['corte'], L['total'], L['haste']
 
-    def giro(z):
-        p0, p1 = 1.15, 2.9
+    def giro(z):                                                 # helice direita, como na foto: corta girando no sentido horario
+        p0, p1 = L['passo']
         k = (p1 - p0) / corte
         return tau / k * np.log((p0 + k * np.minimum(z, corte)) / p0)
 
     def corpo(z, a):
         env = np.minimum((L['ponta'] + L['con'] * np.minimum(z, corte)) / 2, .56)
         T = tau / 3
-        t = np.mod(a + giro(z), T)
+        t = np.mod(a - giro(z), T)
         s = env * (.20 + .80 * .5 / np.cos(t - T / 2))          # secao triangular
         s = np.minimum(s, env * .985)                            # guia radial estreita na aresta
         fim = suave(corte - 1.8, corte + .5, z)
@@ -105,7 +111,7 @@ def lima(nome, m):
 
     marcas = (18, 19, 20, 22) if L['anel'] else ()
     partes = [revolucao('corpo', np.linspace(0, total, 3000), corpo, [m['niti'], m['marca']], 96,
-                        lambda z: np.any([np.abs(z - q) < .15 for q in marcas], axis=0) if marcas else np.zeros_like(z))]
+                        lambda z: np.any([np.abs(z - q) < .15 for q in marcas], axis=0) if marcas else np.zeros_like(z), torce=giro)]
 
     def cabo(z, a):
         u = z - total
@@ -168,6 +174,7 @@ def camera(pos, alvo, lente=None, orto=None, foco=None, f=None):
         d.dof.focus_distance = (Vector(foco) - Vector(pos)).dot((Vector(alvo) - Vector(pos)).normalized())
         d.dof.aperture_fstop = f
     bpy.context.scene.camera = o
+    return o
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -186,7 +193,7 @@ r.image_settings.file_format = 'PNG'
 r.image_settings.color_mode = 'RGBA'
 r.resolution_percentage = ESCALA
 r.film_transparent = True
-r.filepath = SAIDA
+r.use_persistent_data = True
 
 mundo = bpy.data.worlds.new('mundo')
 cena.world = mundo
@@ -240,28 +247,13 @@ if CENA in LIMAS:
     # peca em pe, ponta para baixo, todas alinhadas pelo cabo e na mesma escala
     o = lima(CENA, m)
     o.location.z = -LIMAS[CENA]['total']
-    o.rotation_euler.z = .5
+    def pose(k):                                                 # um terco de volta no sentido horario ate a pose parada
+        o.rotation_euler.z = .5 + (N - 1 - k) * tau / 72
     r.resolution_x, r.resolution_y = 300, 2400
     camera((0, -120, -5.9), (0, 0, -5.9), orto=40)
     estudio(1.5, PRODUTO)
     luz((1, 1, 1), 2600, 9, 46, (-17, -15, -4), (0, 0, -6))
     luz((1, 1, 1), 1500, 14, 8, (0, -6, 26), (0, 0, 8))
-elif CENA == 'macro':
-    pos = [('25.04', 0, 0, 0), ('20.04', -3.3, 4.0, .05), ('15.03', 3.4, 5.2, -.05), ('15.08', -7.0, 9.0, .09)]
-    g = bpy.data.objects.new('g', None)
-    bpy.context.collection.objects.link(g)
-    for n, x, y, giro in pos:
-        o = lima(n, m)
-        o.parent = g
-        o.location = (x, y, {'20.04': 1.6, '15.03': 2.2, '15.08': -.5}.get(n, 0))
-        o.rotation_euler = (0, giro, x)
-    g.rotation_euler.y = .95
-    r.resolution_x, r.resolution_y = 2400, 1350
-    camera((7.4, -31, 5.0), (9.6, 0, 6.4), lente=78, foco=(8.6, -.4, 6.2), f=.055)
-    estudio(1.35, PRODUTO)
-    luz((1, 1, 1), 2600, 9, 26, (-14, -15, 14), (8, 0, 6))
-    luz((1, 1, 1), 2200, 26, 6, (8, 0, 28), (8, 0, 6))
-    luz((.10, .58, .85), 2600, 8, 26, (26, 12, 4), (8, 0, 6))
 else:
     # mesa: as quatro limas deitadas sobre uma placa azul polida
     r.film_transparent = False
@@ -271,25 +263,62 @@ else:
     placa = bpy.context.object
     placa.data.materials.append(material('placa', (.0022, .0105, .036), 0, .40, .12))
     incl = atan((1.92 - F) / 11.5)                               # apoiada no cursor e no fim do cabo
+    limas = []
     for i, n in enumerate(['15.08', '15.03', '20.04', '25.04']):
         o = lima(n, m)
         t = LIMAS[n]['total']
         base = Matrix.Translation((0, 3 - i * 6.6, 1.92)) @ Euler((0, 0, -.05 + .012 * i)).to_matrix().to_4x4()
         # Z da lima vai para +X; a ponta fica a esquerda e o cursor na origem
-        o.matrix_world = base @ Matrix.Rotation(tau / 4 + incl, 4, 'Y') @ Matrix.Rotation(1.0 + i, 4, 'Z') @ Matrix.Translation((0, 0, -(t - .95)))
+        limas.append((o, base @ Matrix.Rotation(tau / 4 + incl, 4, 'Y'), 1.0 + i, Matrix.Translation((0, 0, -(t - .95)))))
     pecas = bpy.data.collections.new('pecas')
     for o in bpy.context.collection.objects:
         if o.type == 'MESH' and o is not placa:
             pecas.objects.link(o)
-    r.resolution_x, r.resolution_y = 2400, 1200
-    camera((-31, -66, 44), (-10.5, -6.5, .5), lente=47, foco=(-6, -10, 1.9), f=.07)
+    # trilho da camera: tempo, posicao, alvo, foco. Aneis, espiras, pontas e o kit inteiro
+    FIM = (1, (-31, -66, 44), (-10.5, -6.5, .5), (-6, -10, 1.9))
+    TRILHO = {
+        'mesa': [FIM, FIM],
+        'anima': [(0, (15, -28, 8.8), (6.5, -14, 1.2), (8, -16.8, 2)), (.34, (-4, -28, 8), (-9.5, -15.5, 2), (-9, -16.6, 2.5)),
+                  (.62, (-22, -27.5, 8.5), (-20.6, -15.6, 2.5), (-20.6, -16.4, 3.2)), (1, (-27.4, -62, 40.4), (-8.5, -10.5, .3), (-6, -10, 1.9))],
+        'animam': [(0, (17, -32, 12), (6.5, -12.5, 1.4), (8, -16.8, 2)), (.34, (-4, -32, 11), (-9.5, -13.5, 2.4), (-9, -16.6, 2.5)),
+                   (.62, (-27, -28, 10), (-20.5, -13, 3), (-21, -16.4, 3.2)), (1, (-58.3, -38.9, 45.1), (-10.5, -10, .3), (-10, -9, 2))],
+    }[CENA]
+    r.resolution_x, r.resolution_y = {'mesa': (2400, 1200), 'anima': (1600, 900), 'animam': (900, 1350)}[CENA]
+    cam = camera(*FIM[1:3], lente=47, foco=FIM[3], f=.07)
+    tt = np.array([k[0] for k in TRILHO], float)
+    vv = np.array([sum(k[1:], ()) for k in TRILHO], float)
+
+    def pose(k):
+        t = k / (N - 1) if N > 1 else 1
+        if N > 1:                                                # Hermite com parada suave no fim
+            d = np.zeros_like(vv)
+            d[1:-1] = (vv[2:] - vv[:-2]) / (tt[2:] - tt[:-2])[:, None]
+            d[0] = (vv[1] - vv[0]) / (tt[1] - tt[0]) * .6
+            i = min(np.searchsorted(tt, t, 'right') - 1, len(tt) - 2)
+            h = tt[i + 1] - tt[i]
+            u = (t - tt[i]) / h
+            v = ((2 * u ** 3 - 3 * u ** 2 + 1) * vv[i] + (u ** 3 - 2 * u ** 2 + u) * h * d[i]
+                 + (3 * u ** 2 - 2 * u ** 3) * vv[i + 1] + (u ** 3 - u ** 2) * h * d[i + 1])
+        else:
+            v = vv[-1]
+        p, a, f = Vector(v[:3]), Vector(v[3:6]), Vector(v[6:9])
+        cam.location = p
+        cam.rotation_euler = (a - p).to_track_quat('-Z', 'Y').to_euler()
+        cam.data.dof.focus_distance = (f - p).dot((a - p).normalized())
+        for o, antes, fase, depois in limas:
+            o.matrix_world = antes @ Matrix.Rotation(fase + (1 - t) * tau * 1.25, 4, 'Z') @ depois
     # o metal deitado reflete um arco do fundo ao teto: painel de fundo, faixa clara e teto suave, so nas pecas
     luz((.62, .84, 1), 17000, 130, 40, (0, 78, 38), (-4, -7, 1), pecas)
     luz((1, 1, 1), 8500, 90, 14, (-6, 30, 50), (-4, -7, 1), pecas)
     luz((.86, .94, 1), 10500, 120, 50, (0, -14, 72), (-4, -7, 1), pecas)
     luz((1, 1, 1), 3500, 60, 12, (-4, -60, 26), (-4, -7, 1), pecas)
     luz((.80, .92, 1), 5000, 12, 50, (-60, -20, 34), (-6, -7, 1), pecas)
+    if CENA == 'animam':                                         # vista pela ponta: o cabo reflete o lado oposto
+        luz((.86, .94, 1), 9000, 70, 40, (62, 26, 46), (4, -7, 1), pecas)
     luz((.10, .45, .85), 17000, 60, 36, (26, 46, 36), (6, -2, 0))       # clarao azul na placa
 
-bpy.ops.render.render(write_still=True)
-print('pronto', CENA)
+for k in QUADROS:
+    pose(k)
+    r.filepath = f'{SAIDA}/{CENA}-{k:02d}.png'
+    bpy.ops.render.render(write_still=True)
+    print('pronto', CENA, k, flush=True)

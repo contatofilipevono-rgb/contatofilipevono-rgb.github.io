@@ -9,7 +9,9 @@ const saida = `${raiz}/docs`;
 const url = (c) => SITE + c;
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dataBR = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const versao = createHash('md5').update(readFileSync(`${raiz}/estatico/estilo.css`)).digest('hex').slice(0, 8);
+const hash = (f) => createHash('md5').update(readFileSync(`${raiz}/estatico/${f}`)).digest('hex').slice(0, 8);
+const [versao, versaoJs] = [hash('estilo.css'), hash('movimento.js')];
+const versaoFilme = hash('img/limas/cena-d/60.webp'), versaoGiro = hash('img/limas/giro-25-04.webp'), versaoLima = hash('img/limas/25-04.webp');
 const PESSOA_ID = url('/sobre/#filipe');
 
 const PESSOA = {
@@ -79,6 +81,8 @@ ${extraHead}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Artigos de Filipe Martins Vono" href="/feed.xml">
 <link rel="preload" href="/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=${versao}">
+<script>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.add('vivo')</script>
+<script src="/movimento.js?v=${versaoJs}" defer></script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body>
@@ -116,8 +120,8 @@ const LIMAS_KIT = [
   ['20.04', 'Modela o canal', '0,20 mm', '4%', '2 N·cm', 'com anel amarelo'],
   ['25.04', 'Finaliza, se a anatomia permitir', '0,25 mm', '4%', '2 N·cm', 'com anel vermelho'],
 ];
-const imgLima = ([n, , , , , alt]) => `<img src="/img/limas/${n.replace('.', '-')}.webp" width="150" height="1200" loading="lazy" alt="Lima Vono Small ${n}, ${alt}">`;
-const PECAS = `<ul class="pecas">${LIMAS_KIT.map((l) => `<li>${imgLima(l)}<b>${l[0]}</b><span class="faz">${l[1]}</span><dl><dt>Ponta</dt><dd>${l[2]}</dd><dt>Conicidade</dt><dd>${l[3]}</dd><dt>Torque</dt><dd>${l[4]}</dd></dl></li>`).join('')}</ul>`;
+const imgLima = ([n, , , , , alt]) => `<img src="/img/limas/${n.replace('.', '-')}.webp?v=${versaoLima}" width="150" height="1200" loading="lazy" alt="Lima Vono Small ${n}, ${alt}">`;
+const PECAS = `<ul class="pecas">${LIMAS_KIT.map((l) => `<li><span class="gira-caixa">${imgLima(l)}<span class="giro" data-src="/img/limas/giro-${l[0].replace('.', '-')}.webp?v=${versaoGiro}"></span></span><b>${l[0]}</b><span class="faz">${l[1]}</span><dl><dt>Ponta</dt><dd>${l[2]}</dd><dt>Conicidade</dt><dd>${l[3]}</dd><dt>Torque</dt><dd>${l[4]}</dd></dl></li>`).join('')}</ul>`;
 const QUADRO = `<figure class="quadro"><ul>${LIMAS_KIT.map((l) => `<li>${imgLima(l)}${l[0]}</li>`).join('')}</ul><figcaption>As quatro limas na mesma escala. A 15.08 é mais curta e não tem anel. Ilustração 3D.</figcaption></figure>`;
 
 const VFUNDO = '<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M0 0h9.6L20 17.500 30.4 0H40L24 30h-8z"/></svg>';
@@ -181,7 +185,7 @@ pagina({
   ld: [SITE_LD, PESSOA],
   corpo: `<section class="abertura">${VFUNDO}<div class="faixa">
 <div class="dizeres">
-<h1>Filipe Martins Vono</h1>
+<h1><span><span>Filipe</span></span> <span><span>Martins</span></span> <span><span>Vono</span></span></h1>
 <p class="fala">Endodontista em Belo Horizonte. Trato dentes que costumam ser condenados: trincados, com canais escondidos ou já tratados sem sucesso.</p>
 <dl class="cargos">
 <dt>Graduação</dt><dd>Professor do UniBH desde 2021</dd>
@@ -195,8 +199,10 @@ pagina({
 </div></section>
 <div id="curriculo">${curriculo(`<h2>Currículo</h2><p>Clínica de canal, sala de aula e pesquisa em Odontologia.</p><p><a href="/sobre/">Currículo completo</a><br><a href="${LINKS.lattes}">Lattes no CNPq</a></p>`)}</div>
 <section class="noite" id="limas">
-<div class="cena"><span><img src="/img/limas/cena.webp" width="2040" height="1020" decoding="async" loading="lazy" alt="As quatro limas do Kit Vono Small sobre uma superfície azul"></span>
-<div class="faixa"><h2>Limas Vono</h2><p>O sistema que criei para escolher a lima pela anatomia do canal. O Small é o kit de canais curvos e atrésicos, como o MV2.</p></div></div>
+<div class="cena" data-quadros="96" data-v="${versaoFilme}"><div class="palco"><span class="filme"><img src="/img/limas/cena.webp?v=${versaoFilme}" width="2040" height="1020" decoding="async" loading="lazy" alt="As quatro limas do Kit Vono Small sobre uma superfície azul"><canvas aria-hidden="true"></canvas></span>
+<div class="faixa falas"><div class="agora"><h2>Limas Vono</h2><p>O sistema que criei para escolher a lima pela anatomia do canal.</p></div>
+<div><h3>Pontas de 0,15 a 0,25&nbsp;mm</h3><p>Giram a 350 rpm, com torque de 1,2 a 2&nbsp;N·cm.</p></div>
+<div><h3>Kit Small</h3><p>Quatro limas para canais curvos e atrésicos, como o MV2.</p></div></div></div></div>
 <div class="faixa">${PECAS}
 <p class="legenda">Kit Small, em 21 mm e 25 mm, a 350 rpm. Imagens em 3D, na mesma escala.</p>
 <div class="caixa"><div><h3>Pensado para canais como o MV2</h3>
