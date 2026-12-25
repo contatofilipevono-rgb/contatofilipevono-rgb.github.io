@@ -1,0 +1,68 @@
+/* Jogo "Ache o MV2" */
+.jogo { scroll-margin-top: 4.25rem; position: relative; isolation: isolate; height: calc(100svh - 5rem); min-height: 34rem; max-height: 68rem; background: #020a18; color: #dbe7f2; overflow: hidden; font-family: var(--titulo); }
+.jogo:fullscreen { height: 100vh; max-height: none; }
+.jogo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cena3d { transition: opacity .4s; outline-offset: -4px; } .jogo[data-estado=carga] .cena3d, .jogo[data-estado=falha] .cena3d, .troca .cena3d { opacity: 0; }
+.jogo[data-estado=jogo] .cena3d { cursor: none; touch-action: none; } .jogo[data-estado=fim] .cena3d { cursor: grab; touch-action: pan-y; }
+.bolhas { pointer-events: none; }
+.jogo :is(.capa, .campo, .visor, .lado, .olhar, .bancada, .resultado, .rotulos) { position: absolute; display: none; }
+.jogo:is([data-estado=carga], [data-estado=capa], [data-estado=falha]) .capa { display: block; }
+.jogo[data-estado=jogo] :is(.campo, .visor, .olhar, .bancada) { display: block; } .jogo[data-estado=jogo] .lado { display: flex; }
+.jogo[data-estado=fim] :is(.resultado, .rotulos) { display: block; }
+.jogo button { font: 550 1rem/1.2 var(--titulo); color: #fff; background: none; border: 0; cursor: pointer; min-height: 2.75rem; padding: .5rem .8rem; }
+.jogo button:disabled { opacity: .45; cursor: default; }
+.jogo .botao { background: linear-gradient(#a9dcf0, #a9dcf0) 0 100% / 100% 0 no-repeat #fff; color: var(--noite); padding: 1rem 1.7rem; font-weight: 600; transition: background-size .35s cubic-bezier(.2, .7, .2, 1); } .jogo .botao:not(:disabled):hover { background-size: 100% 100%; }
+.jogo .liga { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; padding-inline: 0; } .liga:hover { text-decoration-thickness: 2px; }
+
+.capa { left: max(1.25rem, 50% - 620px); top: 50%; translate: 0 -50%; width: min(33rem, 100% - 2.5rem); }
+.capa h1, .resultado h2 { color: #fff; margin: 0; font-size: clamp(3rem, 7.4vw, 6.4rem); font-weight: 660; line-height: .95; letter-spacing: -.04em; }
+.capa > p { font-size: 1.3rem; line-height: 1.45; margin: 1.4rem 0 1.8rem; max-width: 24em; } .capa > .falha { font-size: 1.1rem; color: #fff; margin: 0; }
+.jogo[data-estado=falha] :is(fieldset, .acoes) { display: none; }
+.jogo fieldset { border: 0; margin: 0 0 2rem; padding: 0; } .jogo legend { padding: 0; font-weight: 600; color: #fff; margin-bottom: .2rem; }
+.jogo fieldset label { display: grid; grid-template-columns: 1.3rem 1fr; gap: .9rem; align-items: start; padding-block: .85rem; border-bottom: 1px solid #2b4a70; cursor: pointer; line-height: 1.35; }
+.jogo fieldset b { display: block; color: #fff; font-weight: 620; font-size: 1.1rem; }
+.jogo input { accent-color: #a9dcf0; width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; }
+
+.campo i { position: absolute; font: 550 1rem var(--titulo); color: #8fb3d1; transform: translate(-50%, -50%); --d: min(50vw, (100svh - 5rem) / 2, 34rem); }
+.campo { inset: 0; pointer-events: none; }
+.campo i:nth-child(1) { left: 50%; top: 1.5rem; } .campo i:nth-child(4) { left: 50%; bottom: .3rem; }
+.campo i:nth-child(2) { top: 50%; left: calc(50% - var(--d) - 2.2rem); } .campo i:nth-child(3) { top: 50%; left: calc(50% + var(--d) + 2.2rem); }
+.visor { left: 1.5rem; top: 1.5rem; width: min(17rem, 24vw); pointer-events: none; }
+.visor dl { margin: 0; } .visor dl div { display: flex; justify-content: space-between; align-items: center; padding-block: .55rem; border-bottom: 1px solid #1d3a5e; } .visor dt { color: #9db2c9; } .visor dd { margin: 0; color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+.visor .calor { width: 7rem; height: .5rem; background: #16304f; } .calor i { display: block; height: 100%; background: var(--ciano); transform: scaleX(0); transform-origin: 0 0; } .quente .calor i { background: #ff7a5c; }
+.fala-jogo { margin: 1.4rem 0 0; font-size: 1.25rem; line-height: 1.35; font-weight: 550; color: #fff; text-wrap: balance; } .fala-jogo[data-tipo=perigo] { color: #ffb19e; } .fala-jogo[data-tipo=bom] { color: #a9e6f7; }
+.lado { right: 1rem; top: 1rem; flex-direction: column; align-items: flex-end; } .lado button:hover, .olhar button:hover { color: #a9dcf0; } .lado [aria-pressed=true] { color: #7fd6ee; }
+.olhar { right: 1rem; bottom: 1.25rem; text-align: right; } .olhar > button { font-size: 1.5rem; width: 2.75rem; background: #0c2a57; margin-left: .3rem; }
+.olhar span { display: grid; grid-template-columns: repeat(3, 2.75rem); justify-content: end; margin-top: .6rem; } .olhar span button { padding: 0; font-size: .85rem; } .olhar span button:nth-child(1) { grid-column: 2; } .olhar span button:nth-child(2) { grid-column: 1; } .olhar span button:nth-child(5) { grid-column: 2; }
+.bancada { left: 1.5rem; bottom: 1.25rem; width: 14.5rem; } .bancada > div + div { margin-top: .8rem; border-top: 1px solid #1d3a5e; padding-top: .8rem; }
+.bancada button { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; } .bancada button:hover:not(:disabled) { background: #0a2244; } .bancada [aria-pressed=true], .bancada [aria-pressed=true]:hover { background: #fff !important; color: var(--noite); }
+.bancada svg { width: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; } .resta { font-variant-numeric: tabular-nums; opacity: .8; font-weight: 550; margin-left: .2rem; }
+
+.resultado { right: max(1.25rem, 50% - 620px); top: 50%; translate: 0 -50%; width: min(29rem, 100% - 2.5rem); } .resultado h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); outline: 0; }
+.resultado p { margin: 1.1rem 0 0; font-size: 1.2rem; line-height: 1.45; } .resultado .conta { margin-top: .3rem; color: #b4c6d9; } .resultado .acoes { margin-top: 2rem; gap: .8rem 1.5rem; } .resultado .ver { font-size: 1rem; } .ver label { display: inline-flex; gap: .6rem; align-items: center; min-height: 2.75rem; }
+.rotulos { inset: 0; pointer-events: none; } .rotulo { position: absolute; left: 0; top: 0; font: 620 1.05rem/1 var(--titulo); color: #fff; white-space: nowrap; } .rotulo::before { content: ""; position: absolute; right: 100%; top: .5em; width: var(--fio); height: 1px; background: currentColor; opacity: .75; margin-right: 6px; } .rotulo { margin: -.5em 0 0 6px; }
+.rotulo.esq { margin-left: -6px; translate: -100% 0; } .rotulo.esq::before { right: auto; left: 100%; margin: 0 0 0 6px; } .rotulo[data-c=MV2] { color: #ff9a8f; font-size: 1.3rem; }
+.jogo ~ .texto { padding-top: 1rem; } .texto caption { text-align: left; font-weight: 600; color: var(--noite); padding-bottom: .5rem; }
+
+@media (max-width: 1000px) and (max-aspect-ratio: 13/10), (max-aspect-ratio: 11/10) {
+  .jogo { max-height: none; scroll-margin-top: 3.75rem; } .jogo[data-estado=jogo] :is(canvas, .campo) { inset: 6.6rem 0 auto; height: calc(100% - 15.6rem); }
+  .capa { top: auto; bottom: 1.5rem; translate: none; } .capa h1 { font-size: clamp(2.8rem, 13vw, 5rem); } .capa > p { font-size: 1.1rem; margin: .8rem 0 1rem; } .jogo fieldset { margin-bottom: 1.2rem; } .jogo fieldset label { padding-block: .6rem; }
+  .visor { left: 1rem; right: 1rem; top: .5rem; width: auto; } .visor dl { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 1rem; } .visor dd { white-space: nowrap; } .visor dl div { gap: .4rem; border: 0; padding-block: .3rem; font-size: .92rem; } .visor .calor { width: 3.2rem; }
+  .fala-jogo { margin-top: .4rem; font-size: 1.05rem; min-height: 2.8em; }
+  .lado { right: auto; left: .4rem; bottom: 9.4rem; top: auto; gap: 0; align-items: flex-start; } .lado button { font-size: .95rem; }
+  .olhar { right: .5rem; bottom: 9.6rem; } .olhar span { margin-top: .3rem; }
+  .bancada { left: .75rem; right: .75rem; bottom: .75rem; width: auto; display: none; } .jogo[data-estado=jogo] .bancada { display: grid; gap: .4rem; }
+  .bancada > div { display: flex; gap: .4rem; } .bancada > div + div { margin: 0; border: 0; padding: 0; } .bancada button { background: #0c2a57; justify-content: center; gap: .45rem; padding: .5rem .3rem; font-size: .92rem; min-height: 3.6rem; } .bancada svg { width: 1.3rem; } .bancada > div:first-child button { flex-direction: column; gap: .2rem; text-align: center; min-height: 4.2rem; }
+  .campo i { font-size: .9rem; text-shadow: 0 0 6px #020a18, 0 0 3px #020a18; } .campo i:nth-child(1) { top: .7rem; } .campo i:nth-child(4) { bottom: .1rem; } .campo i:nth-child(2) { left: .5rem; top: 50%; transform: rotate(180deg) translateY(50%); writing-mode: vertical-rl; } .campo i:nth-child(3) { left: auto; right: .5rem; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; }
+  .resultado { right: auto; left: 1.25rem; top: auto; bottom: 1.25rem; translate: none; } .resultado p { font-size: 1.08rem; margin-top: .6rem; } .resultado .acoes { margin-top: 1rem; } .rotulo { font-size: .95rem; }
+}
+@media (max-height: 760px) and (min-width: 1001px) { .olhar span { display: none; } .bancada button { min-height: 2.4rem; padding-block: .3rem; } .fala-jogo { font-size: 1.1rem; margin-top: .8rem; } }
+/* celular deitado */
+@media (max-height: 520px) and (min-aspect-ratio: 13/10) {
+  .jogo { height: 100svh; min-height: 0; z-index: 6; scroll-margin-top: 0; } .campo i { --d: 50svh; font-size: .9rem; } .campo i:nth-child(2) { left: calc(50% - 45svh); top: 93%; }
+  .visor { left: .75rem; top: .5rem; width: calc(50% - 50svh - 2.6rem); } .visor dl div { padding-block: .1rem; border: 0; font-size: .88rem; } .visor .calor { width: 3.5rem; } .fala-jogo { font-size: .95rem; margin-top: .4rem; }
+  .bancada { left: .5rem; bottom: .4rem; width: calc(50% - 50svh - 2.4rem); } .bancada button { min-height: 2.15rem; padding: .2rem .5rem; font-size: .88rem; gap: .5rem; } .bancada svg { width: 1.2rem; } .bancada > div + div { margin-top: .2rem; padding-top: .2rem; }
+  .lado { right: .4rem; top: .2rem; } .lado button { min-height: 2.4rem; font-size: .92rem; } .olhar { right: .5rem; bottom: .5rem; } .olhar span { display: grid !important; margin-top: .2rem; grid-template-columns: repeat(3, 2.4rem); } .olhar span button { min-height: 2.4rem; }
+  .capa h1 { font-size: 2.4rem; } .capa > p { font-size: 1rem; margin: .4rem 0 .5rem; } .jogo fieldset { margin-bottom: .7rem; } .jogo fieldset label { padding-block: .35rem; font-size: .92rem; } .jogo fieldset b { font-size: 1rem; } .capa .botao { padding: .7rem 1.3rem; }
+  .resultado h2 { font-size: 2rem; } .resultado p { font-size: 1rem; margin-top: .5rem; } .resultado .acoes { margin-top: .8rem; } .capa, .resultado { width: min(26rem, 46%); }
+}

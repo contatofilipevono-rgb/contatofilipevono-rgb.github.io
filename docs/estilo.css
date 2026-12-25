@@ -122,6 +122,10 @@ a:hover { text-decoration-thickness: 2px; }
 .artigos li:not(:first-child) p:last-child { color: var(--suave); font-size: 1.05rem; line-height: 1.5; }
 .tema { font: 550 1rem var(--titulo); color: var(--azul); }
 
+/* chamada do jogo */
+.treino { background: #020a18; color: #c9d8e8; overflow: clip; } .treino .faixa { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem 4rem; align-items: center; }
+.treino h2 { color: #fff; font-size: clamp(2.9rem, 6.6vw, 6rem); letter-spacing: -.035em; line-height: .95; } .treino p:not(.acoes) { margin: 1.4rem 0 2rem; font-size: 1.3rem; line-height: 1.5; max-width: 24em; }
+.treino .botao { --sobe: #a9dcf0; background-color: #fff; color: var(--noite); } .treino a:not(.botao) { color: #a9dcf0; } .treino img { width: 108%; max-width: none; margin-block: -2.5rem; }
 /* Super-Bond Lab */
 .lab { background: var(--gelo); overflow: clip; }
 .lab .faixa { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem 5rem; align-items: center; padding-block: var(--vao); }
@@ -236,7 +240,8 @@ thead th { border-bottom: 2px solid var(--noite); color: var(--noite); } tbody t
 @media (max-width: 760px) {
   body { font-size: 1.0625rem; }
   .topo .faixa { min-height: 3.75rem; } .topo nav { gap: 1.1rem; } .marca { font-size: 1rem; gap: .5rem; } .marca span { display: none; }
-  .abertura .faixa, .artigos, .caixa, .lab .faixa, .perfil .faixa, .rodape .faixa { grid-template-columns: minmax(0, 1fr); }
+  .abertura .faixa, .artigos, .caixa, .treino .faixa, .lab .faixa, .perfil .faixa, .rodape .faixa { grid-template-columns: minmax(0, 1fr); }
+  .treino .faixa { padding-top: var(--vao); gap: 1rem; } .treino img { width: calc(100% + 2.5rem); margin: 0 -1.25rem; }
   .abertura .faixa { min-height: 0; } .abertura .faixa { padding-block: 2.5rem 3rem; } .abertura .dizeres { display: contents; } .abertura .retrato { order: 1; } .abertura .cargos { order: 2; margin-bottom: 2rem; border-top: 1px solid var(--noite); } .abertura .acoes { order: 3; } .fala { margin: 1.25rem 0 1.75rem; } .abertura h1 { font-size: clamp(2.6rem, 12.4vw, 4rem); }
   .abertura .retrato { height: auto; width: min(26rem, 108%); } .abertura > svg { width: 150%; right: -30%; bottom: 34%; }
   .cargos { grid-template-columns: 1fr; } .cargos dt { padding: .8rem 0 0; } .cargos dd { border: 0; padding: .1rem 0 .8rem; }

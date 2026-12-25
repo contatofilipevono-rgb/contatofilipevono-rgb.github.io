@@ -162,6 +162,7 @@ export const ARTIGOS = [
 </figure>
 <p>A entrada costuma ficar escondida sob uma saliência de dentina na parede mesial. É por isso que um acesso feito só para enxergar três canais raramente mostra o quarto.</p>
 
+<p>Para treinar o olhar, procure o MV2 de um dente 16 real no jogo <a href="/jogo-mv2/">Ache o MV2</a>, com ponta ultrassônica, sonda e hipoclorito.</p>
 <h2>Como encontrar o MV2, passo a passo</h2>
 <ol>
 <li><strong>Estude a tomografia antes.</strong> Nos cortes axiais, veja se o MV1 está no centro da raiz. Se estiver deslocado para vestibular, desconfie de um segundo canal.</li>

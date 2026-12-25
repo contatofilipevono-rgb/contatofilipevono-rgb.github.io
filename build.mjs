@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync, rmSync, cpSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto';
 import { SITE, HOJE, LINKS, REFS } from './config.mjs';
 import { ARTIGOS } from './conteudo/artigos.mjs';
+import { JOGO, palcoJogo, textoJogo } from './conteudo/jogo.mjs';
 
 const raiz = import.meta.dirname;
 const saida = `${raiz}/docs`;
@@ -53,8 +54,8 @@ const trilha = (itens) => ({ '@type': 'BreadcrumbList', itemListElement: itens.m
 const perguntasLD = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
 
-function pagina({ caminho, titulo, descricao, ld, corpo, tipo = 'website', atual = '', indexar = true, extraHead = '' }) {
-  const nav = [['/sobre/', 'Currículo'], ['/#limas', 'Limas'], ['/artigos/', 'Artigos']]
+function pagina({ caminho, titulo, descricao, ld, corpo, tipo = 'website', atual = '', indexar = true, extraHead = '', imagem = '/img/compartilhar.jpg' }) {
+  const nav = [['/sobre/', 'Currículo'], ['/#limas', 'Limas'], ['/artigos/', 'Artigos'], ['/jogo-mv2/', 'Jogo']]
     .map(([h, t]) => `<a href="${h}"${atual === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const html = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -72,7 +73,7 @@ ${indexar ? `<link rel="canonical" href="${url(caminho)}">` : ''}
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(descricao)}">
 <meta property="og:url" content="${url(caminho)}">
-<meta property="og:image" content="${url('/img/compartilhar.jpg')}">
+<meta property="og:image" content="${url(imagem)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -214,6 +215,12 @@ pagina({
 <h2>Artigos</h2>
 ${listaArtigos('h3')}
 </section>
+<section class="treino"><div class="faixa">
+<div><h2>Ache o MV2</h2>
+<p>Um jogo com um dente 16 real, de microtomografia. Desgaste a dentina com a ponta ultrassônica, ache o quarto canal e veja a anatomia inteira em 3D.</p>
+<p class="acoes"><a class="botao" href="/jogo-mv2/">Jogar</a> <a href="/artigos/canal-mv2-molar-superior/">Ler sobre o MV2</a></p></div>
+<img src="/img/jogo-mv2.webp?v=${hash('img/jogo-mv2.webp')}" width="1100" height="1100" loading="lazy" alt="Câmara de um dente 16 vista pelo microscópio, com a ponta ultrassônica diamantada na parede mesial">
+</div></section>
 <section class="lab"><div class="faixa">
 <img src="/img/super-bond-lab.webp" width="1200" height="720" loading="lazy" alt="Kit de Super-Bond em 3D no simulador, com frascos, pó, seringa e medidor">
 <div><h2>Super-Bond Lab</h2>
@@ -313,14 +320,39 @@ ${a.extra ? `<p>Leitura de apoio: ${a.extra.join(' ')}</p>` : ''}</section>
   });
 }
 
+{
+  const c = JOGO.caminho, refs = JOGO.refs.map((k) => REFS[k]), refUrl = (r) => r.find((x) => x.startsWith('http')) || `https://pubmed.ncbi.nlm.nih.gov/${r[3]}/`;
+  if (refs.some((r) => !r)) throw new Error('jogo: referência inexistente');
+  pagina({
+    caminho: c, atual: c, titulo: JOGO.titulo + ' | Filipe Vono', descricao: JOGO.descricao, imagem: '/img/jogo-mv2.jpg',
+    extraHead: `<link rel="stylesheet" href="/jogo-mv2.css?v=${hash('jogo-mv2.css')}">\n<script src="/jogo-mv2.js?v=${hash('jogo-mv2.js')}" defer></script>\n`,
+    ld: [{
+      '@type': ['VideoGame', 'LearningResource'], '@id': url(c) + '#jogo', name: 'Ache o MV2', description: JOGO.resumo, url: url(c), inLanguage: 'pt-BR', image: url('/img/jogo-mv2.jpg'),
+      author: { '@id': PESSOA_ID }, publisher: { '@id': PESSOA_ID }, datePublished: JOGO.data, dateModified: JOGO.data, isAccessibleForFree: true, gamePlatform: 'Navegador', applicationCategory: 'GameApplication', operatingSystem: 'Qualquer', genre: 'Simulador educativo', playMode: 'SinglePlayer',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' }, educationalUse: 'Treino de localização do canal MV2', learningResourceType: 'Simulação', audience: { '@type': 'EducationalAudience', educationalRole: 'Dentistas e estudantes de Odontologia' },
+      about: ['Canal MV2', 'Primeiro molar superior', 'Ultrassom em endodontia'], citation: refs.map((r) => ({ '@type': 'CreativeWork', name: r[1], url: refUrl(r) })),
+    }, PESSOA, trilha([['Início', '/'], ['Ache o MV2', c]]), perguntasLD(JOGO.faq)],
+    corpo: `${palcoJogo(`/dente16.bin?v=${hash('dente16.bin')}`)}
+<article class="texto">
+${citar({ corpo: textoJogo, refs: JOGO.refs, slug: 'jogo-mv2' })}
+<h2>Perguntas frequentes</h2>
+${JOGO.faq.map(([q, r]) => `<h3>${q}</h3><p>${r}</p>`).join('\n')}
+${autorBox}
+<section class="refs"><h2>Referências</h2>
+<ol>${refs.map((r, i) => `<li id="ref-${i + 1}">${esc(r[0])} <a href="${refUrl(r)}">${esc(r[1])}</a>. ${esc(r[2])}.</li>`).join('')}</ol></section>
+<p class="nota">Jogo educativo para dentistas e estudantes. Não substitui treino supervisionado nem o exame de cada paciente.</p>
+</article>`,
+  });
+}
+
 pagina({ caminho: '/404.html', titulo: 'Página não encontrada | Filipe Martins Vono', descricao: 'Página não encontrada.', indexar: false,
   corpo: '<section class="faixa bloco"><h1>Página não encontrada</h1><p>O endereço mudou ou não existe. Veja a <a href="/artigos/">lista de artigos</a> ou volte ao <a href="/">início</a>.</p></section>' });
 
 // ---------- arquivos para robôs ----------
-const paginas = ['/', '/sobre/', '/artigos/', ...ARTIGOS.map((a) => `/artigos/${a.slug}/`)];
+const paginas = ['/', '/sobre/', '/artigos/', JOGO.caminho, ...ARTIGOS.map((a) => `/artigos/${a.slug}/`)];
 writeFileSync(`${saida}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paginas.map((p) => `<url><loc>${url(p)}</loc><lastmod>${HOJE}</lastmod></url>`).join('\n')}
+${paginas.map((p) => `<url><loc>${url(p)}</loc><lastmod>${p === JOGO.caminho || p === '/' ? JOGO.data : HOJE}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 const robos = ['Googlebot', 'Google-Extended', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Applebot', 'Applebot-Extended', 'meta-externalagent', 'CCBot'];
@@ -349,6 +381,7 @@ ${ARTIGOS.map((a) => `- [${a.titulo}](${url(`/artigos/${a.slug}/`)}): ${a.descri
 
 ## Projetos
 
+- [Ache o MV2](${url(JOGO.caminho)}): ${JOGO.resumo}
 - [Super-Bond Lab](${LINKS.simulador}): simulador 3D gratuito do uso do Super-Bond
 - [Limas Vono](${LINKS.loja}): sistema de limas endodônticas criado por Filipe Martins Vono
 - [Agenesia dentária, PAX9 e MSX1](${LINKS.agenesia}): estudo computacional em andamento
