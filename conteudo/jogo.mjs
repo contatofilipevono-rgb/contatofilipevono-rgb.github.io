@@ -29,7 +29,7 @@ export const palcoJogo = (dados) => `<section class="jogo" data-estado="carga" d
 <fieldset><legend>Dente</legend>
 <label><input type="radio" name="nivel" value="real" checked><span><b>Como foi escaneado</b>A entrada fica sob a dentina mesial</span></label>
 <label><input type="radio" name="nivel" value="calcificado"><span><b>Calcificado</b>Dentina reacional simulada cobre a entrada</span></label></fieldset>
-<p class="acoes"><button class="botao" type="button" data-faz="comecar" disabled>Carregando o dente</button></p>
+<p class="acoes"><button class="botao" type="button" data-faz="comecar" disabled>Carregando o dente</button> <button class="liga" type="button" data-faz="erros">Ver os cinco erros</button></p>
 <p class="falha" role="alert"></p>
 <noscript><p>O jogo precisa de JavaScript. A explicação completa está logo abaixo.</p></noscript></div>
 <div class="campo" aria-hidden="true"><i>Vestibular</i><i>Distal</i><i>Mesial</i><i>Palatino</i></div>
@@ -42,8 +42,12 @@ export const palcoJogo = (dados) => `<section class="jogo" data-estado="carga" d
 <div class="bancada"><div role="group" aria-label="Instrumentos">${[['e6d', 'E6D', 'pera'], ['e2d', 'E2D', 'cônica'], ['e15', 'The Finder', 'E15'], ['sonda', 'Sonda', 'reta']].map(([k, n, d], i) => `<button type="button" data-ferr="${k}" aria-pressed="${!i}">${I[k]}<span>${n} <small>${d}</small></span></button>`).join('')}</div>
 <div role="group" aria-label="Testes"><button type="button" data-faz="irrigar">${I.agua}<span>Irrigar</span></button><button type="button" data-faz="linhas" aria-pressed="false">${I.linhas}<span>Linhas<i>-guia</i></span></button><button type="button" data-faz="hipo">${I.bolha}<span>Hipoclorito <b class="resta">3</b></span></button><button type="button" data-faz="corante">${I.corante}<span>Fluoresceína <b class="resta-cor">2</b></span></button></div></div>
 <div class="resultado"><h2 tabindex="-1">Você achou o MV2</h2><p class="nota-final"></p><p class="conta"></p><p class="faltou" hidden></p>${roteiro}
-<p class="acoes"><button class="botao" type="button" data-faz="denovo">Jogar de novo</button> <button class="liga" type="button" data-faz="capa">Trocar o dente</button> <button class="liga compartilhar" type="button" data-faz="mandar">Compartilhar</button></p>
+<p class="acoes"><button class="botao" type="button" data-faz="denovo">Jogar de novo</button> <button class="liga" type="button" data-faz="capa">Trocar o dente</button> <button class="liga" type="button" data-faz="erros">Ver os erros</button> <button class="liga compartilhar" type="button" data-faz="mandar">Compartilhar</button></p>
 <p class="ver"><label><input type="checkbox" class="verdente" checked> Mostrar o dente em volta</label></p></div>
+<div class="aula"><div class="trilho" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><h2></h2><p class="aula-fala" role="status"></p>
+<p class="aquece" aria-hidden="true">Calor <span class="calor"><i></i></span></p>
+<p class="acoes"><button type="button" data-faz="pausa">Pausar</button><button type="button" data-faz="pular">Avançar</button><button type="button" data-faz="capa">Sair</button></p>
+<p class="acoes no-fim"><button class="botao" type="button" data-faz="denovo">Jogar</button> <button class="liga" type="button" data-faz="erros">Ver de novo</button></p></div>
 <div class="rotulos" aria-hidden="true"><b class="rotulo" data-c="MV1">MV1</b><b class="rotulo" data-c="MV2">MV2</b><b class="rotulo" data-c="DV">DV</b><b class="rotulo" data-c="P">Palatino</b></div>
 </section>`;
 export const textoJogo = `<h2>Como jogar</h2>
@@ -61,6 +65,16 @@ export const textoJogo = `<h2>Como jogar</h2>
 <li><strong>Sonda.</strong> É a confirmação. A ponta entra e prende na entrada do canal.</li>
 </ol>
 <p>Nenhum sinal basta sozinho. No jogo, a fluoresceína não mostra o MV2 enquanto a dentina o cobre, como pode acontecer no paciente.</p>
+<h2 id="erros">Cinco erros que escondem o MV2</h2>
+<p>O botão “Ver os cinco erros” abre uma animação de um minuto no mesmo dente do jogo.</p>
+<ol>
+<li><strong>Alta rotação.</strong> A cabeça da caneta fica entre o microscópio e o assoalho. Você corta sem ver. A ponta ultrassônica deixa o campo visível, e por isso é preferível à broca nessa etapa.[[coelho]]</li>
+<li><strong>Sem magnificação.</strong> A olho nu, a taxa de localização caiu para 17,2% nos primeiros molares.[[buhrley]]</li>
+<li><strong>Desgastar para a furca.</strong> O centro do assoalho não tem canal. Abaixo dele está a furca, e o risco é perfurar.</li>
+<li><strong>Desgastar a seco.</strong> O pó cobre as referências de cor, e o atrito aquece o dente. Trabalhe em toques curtos e irrigue.</li>
+<li><strong>Parar no terceiro canal.</strong> Em tomografias, 73,8% dos primeiros molares superiores tinham o MV2.[[martins]] Procure sempre.</li>
+</ol>
+<p class="nota">A caneta da animação é um modelo genérico, e o desgaste foi acelerado.</p>
 <h2>As pontas</h2>
 <div class="tabela"><table><caption>Insertos diamantados da Helse usados no jogo</caption><thead><tr><th>Ponta</th><th>Forma</th><th>Quando usar no jogo</th></tr></thead><tbody>
 <tr><th>E6D</th><td>Pera</td><td>Remover a prateleira de dentina</td></tr>
