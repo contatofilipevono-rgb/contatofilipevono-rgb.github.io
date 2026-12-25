@@ -219,7 +219,7 @@ ${listaArtigos('h3')}
 <div><h2>Ache o MV2</h2>
 <p>Um jogo com um dente 16 real, de microtomografia. Desgaste a dentina com a ponta ultrassônica, ache o quarto canal e veja a anatomia inteira em 3D.</p>
 <p class="acoes"><a class="botao" href="/jogo-mv2/">Jogar</a> <a href="/artigos/canal-mv2-molar-superior/">Ler sobre o MV2</a></p></div>
-<img src="/img/jogo-mv2.webp?v=${hash('img/jogo-mv2.webp')}" width="1100" height="1100" loading="lazy" alt="Câmara de um dente 16 vista pelo microscópio, com a ponta ultrassônica diamantada na parede mesial">
+<img src="/img/jogo-mv2.webp?v=${hash('img/jogo-mv2.webp')}" width="880" height="880" loading="lazy" alt="Câmara de um dente 16 vista pelo microscópio, com a ponta ultrassônica The Finder na parede mesial">
 </div></section>
 <section class="lab"><div class="faixa">
 <img src="/img/super-bond-lab.webp" width="1200" height="720" loading="lazy" alt="Kit de Super-Bond em 3D no simulador, com frascos, pó, seringa e medidor">

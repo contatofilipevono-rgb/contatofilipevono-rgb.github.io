@@ -5,9 +5,9 @@
 .cena3d { transition: opacity .4s; outline-offset: -4px; } .jogo[data-estado=carga] .cena3d, .jogo[data-estado=falha] .cena3d, .troca .cena3d { opacity: 0; }
 .jogo[data-estado=jogo] .cena3d { cursor: none; touch-action: none; } .jogo[data-estado=fim] .cena3d { cursor: grab; touch-action: pan-y; }
 .bolhas { pointer-events: none; }
-.jogo :is(.capa, .campo, .visor, .lado, .olhar, .bancada, .resultado, .rotulos) { position: absolute; display: none; }
+.jogo :is(.capa, .campo, .visor, .lado, .passos, .olhar, .bancada, .resultado, .rotulos) { position: absolute; display: none; }
 .jogo:is([data-estado=carga], [data-estado=capa], [data-estado=falha]) .capa { display: block; }
-.jogo[data-estado=jogo] :is(.campo, .visor, .olhar, .bancada) { display: block; } .jogo[data-estado=jogo] .lado { display: flex; }
+.jogo[data-estado=jogo] :is(.campo, .visor, .passos, .olhar, .bancada) { display: block; } .jogo[data-estado=jogo] .lado { display: flex; }
 .jogo[data-estado=fim] :is(.resultado, .rotulos) { display: block; }
 .jogo button { font: 550 1rem/1.2 var(--titulo); color: #fff; background: none; border: 0; cursor: pointer; min-height: 2.75rem; padding: .5rem .8rem; }
 .jogo button:disabled { opacity: .45; cursor: default; }
@@ -34,9 +34,13 @@
 .lado { right: 1rem; top: 1rem; flex-direction: column; align-items: flex-end; } .lado button:hover, .olhar button:hover { color: #a9dcf0; } .lado [aria-pressed=true] { color: #7fd6ee; }
 .olhar { right: 1rem; bottom: 1.25rem; text-align: right; } .olhar > button { font-size: 1.5rem; width: 2.75rem; background: #0c2a57; margin-left: .3rem; }
 .olhar span { display: grid; grid-template-columns: repeat(3, 2.75rem); justify-content: end; margin-top: .6rem; } .olhar span button { padding: 0; font-size: .85rem; } .olhar span button:nth-child(1) { grid-column: 2; } .olhar span button:nth-child(2) { grid-column: 1; } .olhar span button:nth-child(5) { grid-column: 2; }
+.visao { display: block; color: #fff; font-weight: 620; margin: 0 .3rem .5rem 0; } .olhar .chama { background: #fff; color: var(--noite); }
+.roteiro { list-style: none; margin: 0; padding: 0; font-size: 1rem; line-height: 1.3; } .roteiro li { display: flex; align-items: center; gap: .6rem; padding-block: .24rem; color: #8ea6bf; } .roteiro li::before { content: ""; width: .8rem; height: .8rem; border: 1.5px solid currentColor; border-radius: 50%; flex: none; } .roteiro .feito { color: #fff; } .roteiro .feito::before { background: #7fd6ee; border-color: #7fd6ee; }
+.passos { right: 1.5rem; top: 10.8rem; } .passos li { flex-direction: row-reverse; } .resultado .faltou { display: none; } .resultado .roteiro { margin-top: 1.3rem; columns: 2; max-width: 25rem; } .resultado .roteiro li { break-inside: avoid; }
+.bancada small { font: inherit; opacity: .72; margin-left: .15rem; } .bancada span i { font-style: normal; }
 .bancada { left: 1.5rem; bottom: 1.25rem; width: 14.5rem; } .bancada > div + div { margin-top: .8rem; border-top: 1px solid #1d3a5e; padding-top: .8rem; }
 .bancada button { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; } .bancada button:hover:not(:disabled) { background: #0a2244; } .bancada [aria-pressed=true], .bancada [aria-pressed=true]:hover { background: #fff !important; color: var(--noite); }
-.bancada svg { width: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; } .resta { font-variant-numeric: tabular-nums; opacity: .8; font-weight: 550; margin-left: .2rem; }
+.bancada svg { width: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; } .resta { font-variant-numeric: tabular-nums; opacity: .8; font-weight: 550; margin-left: .2rem; } .resta-cor { font-variant-numeric: tabular-nums; opacity: .8; font-weight: 550; margin-left: .2rem; }
 
 .resultado { right: max(1.25rem, 50% - 620px); top: 50%; translate: 0 -50%; width: min(29rem, 100% - 2.5rem); } .resultado h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); outline: 0; }
 .resultado p { margin: 1.1rem 0 0; font-size: 1.2rem; line-height: 1.45; } .resultado .conta { margin-top: .3rem; color: #b4c6d9; } .resultado .acoes { margin-top: 2rem; gap: .8rem 1.5rem; } .resultado .ver { font-size: 1rem; } .ver label { display: inline-flex; gap: .6rem; align-items: center; min-height: 2.75rem; }
@@ -49,19 +53,21 @@
   .capa { top: auto; bottom: 1.5rem; translate: none; } .capa h1 { font-size: clamp(2.8rem, 13vw, 5rem); } .capa > p { font-size: 1.1rem; margin: .8rem 0 1rem; } .jogo fieldset { margin-bottom: 1.2rem; } .jogo fieldset label { padding-block: .6rem; }
   .visor { left: 1rem; right: 1rem; top: .5rem; width: auto; } .visor dl { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 1rem; } .visor dd { white-space: nowrap; } .visor dl div { gap: .4rem; border: 0; padding-block: .3rem; font-size: .92rem; } .visor .calor { width: 3.2rem; }
   .fala-jogo { margin-top: .4rem; font-size: 1.05rem; min-height: 2.8em; }
-  .lado { right: auto; left: .4rem; bottom: 9.4rem; top: auto; gap: 0; align-items: flex-start; } .lado button { font-size: .95rem; }
-  .olhar { right: .5rem; bottom: 9.6rem; } .olhar span { margin-top: .3rem; }
+  .lado { right: auto; left: .4rem; bottom: 10.2rem; top: auto; gap: 0; align-items: flex-start; } .lado button { font-size: .95rem; }
+  .olhar { right: .5rem; bottom: 9.6rem; } .olhar span { margin-top: .3rem; } .passos { display: none !important; } .visao { text-shadow: 0 0 6px #020a18, 0 0 3px #020a18; } .resultado .roteiro { display: none; } .resultado .faltou:not([hidden]) { display: block; }
   .bancada { left: .75rem; right: .75rem; bottom: .75rem; width: auto; display: none; } .jogo[data-estado=jogo] .bancada { display: grid; gap: .4rem; }
-  .bancada > div { display: flex; gap: .4rem; } .bancada > div + div { margin: 0; border: 0; padding: 0; } .bancada button { background: #0c2a57; justify-content: center; gap: .45rem; padding: .5rem .3rem; font-size: .92rem; min-height: 3.6rem; } .bancada svg { width: 1.3rem; } .bancada > div:first-child button { flex-direction: column; gap: .2rem; text-align: center; min-height: 4.2rem; }
+  .bancada > div { display: flex; gap: .4rem; } .bancada > div + div { margin: 0; border: 0; padding: 0; } .bancada button { background: #0c2a57; justify-content: center; gap: .45rem; padding: .5rem .3rem; font-size: .92rem; min-height: 3.6rem; } .bancada svg { width: 1.3rem; } .bancada button { flex-direction: column; gap: .2rem !important; text-align: center; min-height: 4.2rem; padding: .3rem .1rem !important; } .bancada small, .bancada span i { display: none; } .bancada > div:last-child span { font-size: .86rem; }
   .campo i { font-size: .9rem; text-shadow: 0 0 6px #020a18, 0 0 3px #020a18; } .campo i:nth-child(1) { top: .7rem; } .campo i:nth-child(4) { bottom: .1rem; } .campo i:nth-child(2) { left: .5rem; top: 50%; transform: rotate(180deg) translateY(50%); writing-mode: vertical-rl; } .campo i:nth-child(3) { left: auto; right: .5rem; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; }
   .resultado { right: auto; left: 1.25rem; top: auto; bottom: 1.25rem; translate: none; } .resultado p { font-size: 1.08rem; margin-top: .6rem; } .resultado .acoes { margin-top: 1rem; } .rotulo { font-size: .95rem; }
 }
-@media (max-height: 760px) and (min-width: 1001px) { .olhar span { display: none; } .bancada button { min-height: 2.4rem; padding-block: .3rem; } .fala-jogo { font-size: 1.1rem; margin-top: .8rem; } }
+@media (max-height: 760px) and (min-width: 1001px) { .olhar span { display: none; } .bancada button { min-height: 2.2rem; padding-block: .2rem; } .bancada > div + div { margin-top: .4rem; padding-top: .4rem; } .passos { top: 10rem; } .fala-jogo { font-size: 1.1rem; margin-top: .8rem; } }
 /* celular deitado */
 @media (max-height: 520px) and (min-aspect-ratio: 13/10) {
   .jogo { height: 100svh; min-height: 0; z-index: 6; scroll-margin-top: 0; } .campo i { --d: 50svh; font-size: .9rem; } .campo i:nth-child(2) { left: calc(50% - 45svh); top: 93%; }
   .visor { left: .75rem; top: .5rem; width: calc(50% - 50svh - 2.6rem); } .visor dl div { padding-block: .1rem; border: 0; font-size: .88rem; } .visor .calor { width: 3.5rem; } .fala-jogo { font-size: .95rem; margin-top: .4rem; }
   .bancada { left: .5rem; bottom: .4rem; width: calc(50% - 50svh - 2.4rem); } .bancada button { min-height: 2.15rem; padding: .2rem .5rem; font-size: .88rem; gap: .5rem; } .bancada svg { width: 1.2rem; } .bancada > div + div { margin-top: .2rem; padding-top: .2rem; }
+  .passos { display: none !important; } .jogo[data-estado=jogo] .bancada { display: grid; } .bancada { grid-template-columns: 1fr 1fr; gap: .3rem; } .bancada > div + div { margin: 0 !important; padding: 0 !important; border: 0; } .bancada button { flex-direction: column; gap: .1rem !important; text-align: center; padding: .15rem .1rem !important; font-size: .8rem !important; line-height: 1.05; } .bancada small, .bancada span i { display: none; }
+  .visao { font-size: .85rem; margin-bottom: .3rem; } .resultado .roteiro { display: none; } .resultado .faltou:not([hidden]) { display: block; }
   .lado { right: .4rem; top: .2rem; } .lado button { min-height: 2.4rem; font-size: .92rem; } .olhar { right: .5rem; bottom: .5rem; } .olhar span { display: grid !important; margin-top: .2rem; grid-template-columns: repeat(3, 2.4rem); } .olhar span button { min-height: 2.4rem; }
   .capa h1 { font-size: 2.4rem; } .capa > p { font-size: 1rem; margin: .4rem 0 .5rem; } .jogo fieldset { margin-bottom: .7rem; } .jogo fieldset label { padding-block: .35rem; font-size: .92rem; } .jogo fieldset b { font-size: 1rem; } .capa .botao { padding: .7rem 1.3rem; }
   .resultado h2 { font-size: 2rem; } .resultado p { font-size: 1rem; margin-top: .5rem; } .resultado .acoes { margin-top: .8rem; } .capa, .resultado { width: min(26rem, 46%); }
